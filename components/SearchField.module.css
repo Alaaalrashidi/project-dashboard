@@ -1,0 +1,27 @@
+.field {
+  position: relative;
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--surface);
+  /* 16px stops phones zooming in when the field is tapped. */
+  font-size: 1rem;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (max-width: 40rem) {
+  .field {
+    max-width: none;
+  }
+}

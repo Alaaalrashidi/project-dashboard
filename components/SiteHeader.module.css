@@ -1,0 +1,19 @@
+.header {
+  background: var(--brand);
+  color: #fff;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+}
+
+.name {
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+}

@@ -1,0 +1,28 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choice {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.choice:hover {
+  border-color: var(--brand);
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.count {
+  margin-inline-start: 0.25rem;
+  opacity: 0.8;
+}
