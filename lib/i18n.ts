@@ -1,3 +1,4 @@
+import type { ProjectField, ProjectFieldError } from "./project-form";
 import type { Phase } from "./projects";
 
 export const languages = ["en", "ar"] as const;
@@ -42,6 +43,21 @@ export type Dictionary = {
     phase: string;
   };
   phases: Record<Phase, string>;
+  submit: {
+    link: string;
+    heading: string;
+    intro: string;
+    back: string;
+    labels: Record<ProjectField, string>;
+    hints: Partial<Record<ProjectField, string>>;
+    choose: string;
+    send: string;
+    sending: string;
+    errors: Record<ProjectFieldError, string>;
+    checkFields: string;
+    saveFailed: string;
+    success: string;
+  };
 };
 
 const dictionaries: Record<Language, Dictionary> = {
@@ -75,6 +91,37 @@ const dictionaries: Record<Language, Dictionary> = {
       handover: "Handover",
       completed: "Completed",
     },
+    submit: {
+      link: "Submit a project",
+      heading: "Submit a project",
+      intro: "Enter the project details to send them to the Team Leader. Every field is required.",
+      back: "All projects",
+      labels: {
+        titleEn: "Project title in English",
+        titleAr: "Project title in Arabic",
+        owner: "Project owner",
+        engineer: "Submitted by",
+        startDate: "Commencement date",
+        completionDate: "Completion date",
+        cost: "Total cost (KWD)",
+        phase: "Phase",
+      },
+      hints: { cost: "Numbers only, for example 250,000" },
+      choose: "Choose one",
+      send: "Submit project",
+      sending: "Submitting…",
+      errors: {
+        required: "Fill in this field.",
+        tooLong: "Use 120 characters or fewer.",
+        choice: "Choose one from the list.",
+        date: "Enter a full date between 2000 and 2100.",
+        dateOrder: "The completion date must be after the commencement date.",
+        cost: "Enter a cost above 0 using numbers only.",
+      },
+      checkFields: "The project was not submitted. Check the marked fields.",
+      saveFailed: "The project could not be saved. Your entries are still here, so try again.",
+      success: "Project submitted to the Team Leader:",
+    },
   },
   ar: {
     siteName: "لوحة المشاريع",
@@ -105,6 +152,37 @@ const dictionaries: Record<Language, Dictionary> = {
       execution: "التنفيذ",
       handover: "التسليم",
       completed: "مكتمل",
+    },
+    submit: {
+      link: "تقديم مشروع",
+      heading: "تقديم مشروع",
+      intro: "أدخل تفاصيل المشروع لإرسالها إلى رئيس الفريق. جميع الحقول مطلوبة.",
+      back: "جميع المشاريع",
+      labels: {
+        titleEn: "عنوان المشروع بالإنجليزية",
+        titleAr: "عنوان المشروع بالعربية",
+        owner: "مالك المشروع",
+        engineer: "مقدم من",
+        startDate: "تاريخ البدء",
+        completionDate: "تاريخ الإنجاز",
+        cost: "التكلفة الإجمالية (د.ك)",
+        phase: "المرحلة",
+      },
+      hints: { cost: "أرقام فقط، مثال: 250,000" },
+      choose: "اختر من القائمة",
+      send: "تقديم المشروع",
+      sending: "جارٍ التقديم…",
+      errors: {
+        required: "املأ هذا الحقل.",
+        tooLong: "استخدم 120 حرفًا أو أقل.",
+        choice: "اختر من القائمة.",
+        date: "أدخل تاريخًا كاملًا بين عامي 2000 و2100.",
+        dateOrder: "يجب أن يكون تاريخ الإنجاز بعد تاريخ البدء.",
+        cost: "أدخل تكلفة أكبر من 0 باستخدام الأرقام فقط.",
+      },
+      checkFields: "لم يتم تقديم المشروع. راجع الحقول المحددة.",
+      saveFailed: "تعذر حفظ المشروع. بياناتك ما زالت هنا، حاول مرة أخرى.",
+      success: "تم تقديم المشروع إلى رئيس الفريق:",
     },
   },
 };

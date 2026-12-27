@@ -5,3 +5,6 @@ out/
 next-env.d.ts
 .env*
 .DS_Store
+
+# Projects submitted through the form. Kept off the public repo.
+/data/

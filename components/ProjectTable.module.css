@@ -37,6 +37,7 @@
 
 .table tbody th {
   width: 22%;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 

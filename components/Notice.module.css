@@ -1,0 +1,16 @@
+.notice {
+  margin-bottom: 1.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 6px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.success {
+  color: var(--done);
+}
+
+.error {
+  color: var(--error);
+}

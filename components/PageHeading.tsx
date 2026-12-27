@@ -1,6 +1,7 @@
 import { formatCost } from "@/lib/format";
 import { getDictionary, type Language } from "@/lib/i18n";
 import type { Project } from "@/lib/projects";
+import { ButtonLink } from "./ButtonLink";
 import { Field } from "./Field";
 import styles from "./PageHeading.module.css";
 
@@ -13,6 +14,9 @@ export function PageHeading({ language, projects }: { language: Language; projec
       <div>
         <h1 className={styles.title}>{text.heading}</h1>
         <p className={styles.intro}>{text.intro}</p>
+        <div className={styles.action}>
+          <ButtonLink href="/submit">{text.submit.link}</ButtonLink>
+        </div>
       </div>
       <dl className={styles.totals}>
         <Field label={text.projectCount}>
