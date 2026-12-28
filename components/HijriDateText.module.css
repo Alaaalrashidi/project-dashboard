@@ -1,0 +1,9 @@
+.text {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.found {
+  color: var(--done);
+  font-weight: 500;
+}

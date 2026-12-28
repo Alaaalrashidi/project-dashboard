@@ -1,3 +1,4 @@
+import type { Weekday } from "./hijri";
 import type { ProjectField, ProjectFieldError } from "./project-form";
 import type { Phase } from "./projects";
 
@@ -43,6 +44,16 @@ export type Dictionary = {
     phase: string;
   };
   phases: Record<Phase, string>;
+  weekdays: Record<Weekday, string>;
+  hijri: {
+    /** Shown before a date is chosen. */
+    prompt: string;
+    loading: string;
+    failed: string;
+    /** Marks the year as Hijri. */
+    era: string;
+    comma: string;
+  };
   submit: {
     link: string;
     heading: string;
@@ -90,6 +101,22 @@ const dictionaries: Record<Language, Dictionary> = {
       execution: "Execution",
       handover: "Handover",
       completed: "Completed",
+    },
+    weekdays: {
+      Sunday: "Sunday",
+      Monday: "Monday",
+      Tuesday: "Tuesday",
+      Wednesday: "Wednesday",
+      Thursday: "Thursday",
+      Friday: "Friday",
+      Saturday: "Saturday",
+    },
+    hijri: {
+      prompt: "Choose a date to see its day and Hijri date.",
+      loading: "Getting the Hijri date…",
+      failed: "The Hijri date is not available right now. You can still submit the project.",
+      era: "AH",
+      comma: ",",
     },
     submit: {
       link: "Submit a project",
@@ -152,6 +179,22 @@ const dictionaries: Record<Language, Dictionary> = {
       execution: "التنفيذ",
       handover: "التسليم",
       completed: "مكتمل",
+    },
+    weekdays: {
+      Sunday: "الأحد",
+      Monday: "الاثنين",
+      Tuesday: "الثلاثاء",
+      Wednesday: "الأربعاء",
+      Thursday: "الخميس",
+      Friday: "الجمعة",
+      Saturday: "السبت",
+    },
+    hijri: {
+      prompt: "اختر تاريخًا لعرض اليوم والتاريخ الهجري.",
+      loading: "جارٍ جلب التاريخ الهجري…",
+      failed: "التاريخ الهجري غير متاح حاليًا. يمكنك تقديم المشروع رغم ذلك.",
+      era: "هـ",
+      comma: "،",
     },
     submit: {
       link: "تقديم مشروع",

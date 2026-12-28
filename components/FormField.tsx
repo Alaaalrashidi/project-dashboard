@@ -15,6 +15,9 @@ type Props = {
   inputMode?: "decimal";
   /** Language of the typed text, when it differs from the page. */
   textLanguage?: "en" | "ar";
+  onValueChange?: (value: string) => void;
+  /** Extra information shown right under the control. */
+  children?: React.ReactNode;
 };
 
 /** One labelled form control with its hint and error message. */
@@ -29,6 +32,8 @@ export function FormField({
   type = "text",
   inputMode,
   textLanguage,
+  onValueChange,
+  children,
 }: Props) {
   const hintId = `${name}-hint`;
   const errorId = `${name}-error`;
@@ -60,12 +65,14 @@ export function FormField({
         <input
           {...shared}
           type={type}
+          onChange={onValueChange && ((event) => onValueChange(event.target.value))}
           inputMode={inputMode}
           autoComplete="off"
           lang={textLanguage}
           dir={textLanguage && (textLanguage === "ar" ? "rtl" : "ltr")}
         />
       )}
+      {children}
       {hint && (
         <p id={hintId} className={styles.hint}>
           {hint}

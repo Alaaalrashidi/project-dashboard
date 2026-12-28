@@ -5,6 +5,7 @@ import { submitProject } from "@/lib/actions";
 import { getDictionary, type Language, type Localized } from "@/lib/i18n";
 import { emptyProjectForm, type ProjectField } from "@/lib/project-form";
 import { engineers, owners, phases } from "@/lib/projects";
+import { DateField } from "./DateField";
 import { FormField } from "./FormField";
 import { Notice } from "./Notice";
 import { SubmitButton } from "./SubmitButton";
@@ -61,8 +62,8 @@ export function SubmitProjectForm({ language }: { language: Language }) {
         options={toOptions(engineers, language)}
         placeholder={text.choose}
       />
-      <FormField {...fieldProps("startDate")} type="date" />
-      <FormField {...fieldProps("completionDate")} type="date" />
+      <DateField {...fieldProps("startDate")} language={language} />
+      <DateField {...fieldProps("completionDate")} language={language} />
       <FormField {...fieldProps("cost")} inputMode="decimal" />
       <FormField
         {...fieldProps("phase")}

@@ -41,7 +41,8 @@ function hasKey<T extends object>(object: T, key: string): key is Extract<keyof 
   return Object.hasOwn(object, key);
 }
 
-function isRealDate(value: string) {
+/** True for a real calendar day between 2000 and 2100, written as 2026-12-27. */
+export function isRealDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "2000-01-01" || value > "2100-12-31") return false;
   const date = new Date(value);
   // Rejects days that do not exist, such as 30 February.
