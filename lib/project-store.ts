@@ -1,38 +1,101 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { sampleProjects, type Project } from "./projects";
+import "server-only";
+import { connection } from "next/server";
+import type { Localized } from "./i18n";
+import { engineers, type Department, type NewProject, type Phase, type Project } from "./projects";
+import { getDatabase } from "./supabase";
 
-// Submitted projects live in one file on this computer. To move to a database
-// later, replace the insides of getProjects and saveProject.
-const folder = path.join(process.cwd(), "data");
-const file = path.join(folder, "projects.json");
+type ProjectRow = {
+  id: string;
+  title_en: string;
+  title_ar: string;
+  submitted_by: string;
+  start_date: string;
+  completion_date: string;
+  cost: number;
+  department: { name_en: string; name_ar: string };
+  /** Only the current phase is requested. */
+  phases: { phase: Phase }[];
+};
 
-async function readSubmitted(): Promise<Project[]> {
+function engineerName(number: string): Localized {
+  return (engineers as Record<string, Localized>)[number] ?? { en: number, ar: number };
+}
+
+function toProject(row: ProjectRow): Project {
+  return {
+    id: row.id,
+    title: { en: row.title_en, ar: row.title_ar },
+    owner: { en: row.department.name_en, ar: row.department.name_ar },
+    submittedBy: engineerName(row.submitted_by),
+    startDate: row.start_date,
+    completionDate: row.completion_date,
+    cost: row.cost,
+    phase: row.phases[0]?.phase ?? "planning",
+  };
+}
+
+/** Every project, newest submission first. Null when the database cannot be read. */
+export async function getProjects(): Promise<Project[] | null> {
+  await connection(); // Read on every visit, never while building.
   try {
-    return JSON.parse(await readFile(file, "utf8"));
+    const { data } = await getDatabase()
+      .from("projects")
+      .select(
+        "id, title_en, title_ar, submitted_by, start_date, completion_date, cost, department:departments(name_en, name_ar), phases:project_phases(phase)",
+      )
+      .order("submitted_at", { ascending: false })
+      .order("started_on", { referencedTable: "phases", ascending: false })
+      .order("id", { referencedTable: "phases", ascending: false })
+      .limit(1, { referencedTable: "phases" })
+      .overrideTypes<ProjectRow[], { merge: false }>()
+      .throwOnError();
+    return data.map(toProject);
   } catch (error) {
-    // No file yet just means nothing was submitted. Any other problem must be seen.
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
+    console.error("Could not load the projects", error);
+    return null;
   }
 }
 
-/** Every project, newest submission first, followed by the sample ones. */
-export async function getProjects() {
-  return [...(await readSubmitted()), ...sampleProjects];
+/** The project owners to choose from. Null when the database cannot be read. */
+export async function getDepartments(): Promise<Department[] | null> {
+  await connection();
+  try {
+    const { data } = await getDatabase()
+      .from("departments")
+      .select("id, name_en, name_ar")
+      .overrideTypes<{ id: number; name_en: string; name_ar: string }[], { merge: false }>()
+      .throwOnError();
+    return data.map((row) => ({ id: row.id, name: { en: row.name_en, ar: row.name_ar } }));
+  } catch (error) {
+    console.error("Could not load the departments", error);
+    return null;
+  }
 }
 
-let lastSave: Promise<void> = Promise.resolve();
+/** Postgres code for a link to a row that does not exist. */
+const UNKNOWN_LINK = "23503";
 
-/** Saves one at a time, so two engineers submitting together cannot overwrite each other. */
-export function saveProject(project: Project) {
-  const save = lastSave.then(async () => {
-    const submitted = await readSubmitted();
-    await mkdir(folder, { recursive: true });
-    // Write a full copy first, then swap it in, so a crash cannot leave half a file.
-    await writeFile(`${file}.tmp`, JSON.stringify([project, ...submitted], null, 2));
-    await rename(`${file}.tmp`, file);
-  });
-  lastSave = save.catch(() => {});
-  return save;
+/** Saves a project with its first phase, and returns its id. */
+export async function saveProject(
+  project: NewProject,
+): Promise<{ id: string } | { failed: "department" | "database" }> {
+  try {
+    const { data, error } = await getDatabase().rpc("submit_project", {
+      p_title_en: project.title.en,
+      p_title_ar: project.title.ar,
+      p_department_id: project.departmentId,
+      p_submitted_by: project.engineer,
+      p_start_date: project.startDate,
+      p_completion_date: project.completionDate,
+      p_cost: project.cost,
+      p_phase: project.phase,
+    });
+    if (!error) return { id: data as string };
+    // The department was removed after the form was opened.
+    if (error.code === UNKNOWN_LINK) return { failed: "department" };
+    throw error;
+  } catch (error) {
+    console.error("Could not save the submitted project", error);
+    return { failed: "database" };
+  }
 }

@@ -25,12 +25,11 @@ export async function submitProject(
   const { values, errors, project } = readProjectForm(formData);
   if (!project) return { attempt, values, errors, saveFailed: false };
 
-  const id = crypto.randomUUID();
-  try {
-    await saveProject({ id, ...project });
-  } catch (error) {
-    console.error("Could not save the submitted project", error);
-    return { attempt, values, errors, saveFailed: true };
+  const saved = await saveProject(project);
+  if ("failed" in saved) {
+    return saved.failed === "department"
+      ? { attempt, values, errors: { owner: "choice" }, saveFailed: false }
+      : { attempt, values, errors, saveFailed: true };
   }
-  redirect(`/?submitted=${id}`);
+  redirect(`/?submitted=${saved.id}`);
 }

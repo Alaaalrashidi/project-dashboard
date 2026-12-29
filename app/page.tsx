@@ -11,6 +11,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     getProjects(),
     searchParams,
   ]);
+  if (!projects) {
+    return (
+      <>
+        <PageHeading language={language} />
+        <Notice kind="error">{getDictionary(language).loadFailed}</Notice>
+      </>
+    );
+  }
   const newProject = submitted && projects.find((project) => project.id === submitted);
 
   return (

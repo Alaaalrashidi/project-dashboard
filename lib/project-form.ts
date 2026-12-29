@@ -1,4 +1,4 @@
-import { engineers, owners, phases, type Phase, type Project } from "./projects";
+import { engineers, phases, type NewProject, type Phase } from "./projects";
 
 /** Form fields, in the order they appear on the page. */
 export const projectFields = [
@@ -37,10 +37,6 @@ export const emptyProjectForm: ProjectFormState = {
 const MAX_TITLE_LENGTH = 120;
 const MAX_COST = 999_999_999_999;
 
-function hasKey<T extends object>(object: T, key: string): key is Extract<keyof T, string> {
-  return Object.hasOwn(object, key);
-}
-
 /** True for a real calendar day between 2000 and 2100, written as 2026-12-27. */
 export function isRealDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "2000-01-01" || value > "2100-12-31") return false;
@@ -72,8 +68,9 @@ export function readProjectForm(formData: FormData) {
   for (const field of ["titleEn", "titleAr"] as const) {
     if (values[field].length > MAX_TITLE_LENGTH) errors[field] = "tooLong";
   }
-  if (!hasKey(owners, values.owner)) errors.owner = "choice";
-  if (!hasKey(engineers, values.engineer)) errors.engineer = "choice";
+  // The database checks that the department still exists.
+  if (!/^\d{1,9}$/.test(values.owner)) errors.owner = "choice";
+  if (!Object.hasOwn(engineers, values.engineer)) errors.engineer = "choice";
   if (!phases.includes(values.phase as Phase)) errors.phase = "choice";
   if (!isRealDate(values.startDate)) errors.startDate = "date";
   if (!isRealDate(values.completionDate)) errors.completionDate = "date";
@@ -86,17 +83,12 @@ export function readProjectForm(formData: FormData) {
     if (!values[field]) errors[field] = "required";
   }
 
-  let project: Omit<Project, "id"> | null = null;
-  if (
-    Object.keys(errors).length === 0 &&
-    cost !== null &&
-    hasKey(owners, values.owner) &&
-    hasKey(engineers, values.engineer)
-  ) {
+  let project: NewProject | null = null;
+  if (Object.keys(errors).length === 0 && cost !== null) {
     project = {
       title: { en: values.titleEn, ar: values.titleAr },
-      owner: owners[values.owner],
-      submittedBy: engineers[values.engineer],
+      departmentId: Number(values.owner),
+      engineer: values.engineer,
       startDate: values.startDate,
       completionDate: values.completionDate,
       cost,

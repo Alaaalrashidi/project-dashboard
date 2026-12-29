@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Notice } from "@/components/Notice";
 import { SubmitProjectForm } from "@/components/SubmitProjectForm";
 import { getDictionary } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
+import { getDepartments } from "@/lib/project-store";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SubmitPage() {
-  const language = await getLanguage();
+  const [language, departments] = await Promise.all([getLanguage(), getDepartments()]);
   const text = getDictionary(language).submit;
 
   return (
@@ -21,7 +23,11 @@ export default async function SubmitPage() {
       </Link>
       <h1 className={styles.title}>{text.heading}</h1>
       <p className={styles.intro}>{text.intro}</p>
-      <SubmitProjectForm language={language} />
+      {departments ? (
+        <SubmitProjectForm language={language} departments={departments} />
+      ) : (
+        <Notice kind="error">{text.unavailable}</Notice>
+      )}
     </div>
   );
 }

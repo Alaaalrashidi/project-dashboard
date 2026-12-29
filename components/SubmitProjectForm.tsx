@@ -4,20 +4,22 @@ import { useActionState, useEffect, useRef } from "react";
 import { submitProject } from "@/lib/actions";
 import { getDictionary, type Language, type Localized } from "@/lib/i18n";
 import { emptyProjectForm, type ProjectField } from "@/lib/project-form";
-import { engineers, owners, phases } from "@/lib/projects";
+import { engineers, phases, type Department } from "@/lib/projects";
 import { DateField } from "./DateField";
 import { FormField } from "./FormField";
 import { Notice } from "./Notice";
 import { SubmitButton } from "./SubmitButton";
 import styles from "./SubmitProjectForm.module.css";
 
-function toOptions(choices: Record<string, Localized>, language: Language) {
-  return Object.entries(choices)
+function toOptions(choices: [value: string, label: Localized][], language: Language) {
+  return choices
     .map(([value, label]) => ({ value, label: label[language] }))
     .sort((a, b) => a.label.localeCompare(b.label, language));
 }
 
-export function SubmitProjectForm({ language }: { language: Language }) {
+type Props = { language: Language; departments: Department[] };
+
+export function SubmitProjectForm({ language, departments }: Props) {
   const [state, action, pending] = useActionState(submitProject, emptyProjectForm);
   const form = useRef<HTMLFormElement>(null);
   const dictionary = getDictionary(language);
@@ -54,12 +56,15 @@ export function SubmitProjectForm({ language }: { language: Language }) {
       <FormField {...fieldProps("titleAr")} textLanguage="ar" />
       <FormField
         {...fieldProps("owner")}
-        options={toOptions(owners, language)}
+        options={toOptions(
+          departments.map(({ id, name }) => [String(id), name]),
+          language,
+        )}
         placeholder={text.choose}
       />
       <FormField
         {...fieldProps("engineer")}
-        options={toOptions(engineers, language)}
+        options={toOptions(Object.entries(engineers), language)}
         placeholder={text.choose}
       />
       <DateField {...fieldProps("startDate")} language={language} />

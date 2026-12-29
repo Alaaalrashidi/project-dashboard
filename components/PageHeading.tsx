@@ -5,9 +5,14 @@ import { ButtonLink } from "./ButtonLink";
 import { Field } from "./Field";
 import styles from "./PageHeading.module.css";
 
-export function PageHeading({ language, projects }: { language: Language; projects: Project[] }) {
+type Props = {
+  language: Language;
+  /** Leave out when the projects could not be loaded, to hide the totals. */
+  projects?: Project[];
+};
+
+export function PageHeading({ language, projects }: Props) {
   const text = getDictionary(language);
-  const totalCost = projects.reduce((sum, project) => sum + project.cost, 0);
 
   return (
     <div className={styles.heading}>
@@ -18,14 +23,21 @@ export function PageHeading({ language, projects }: { language: Language; projec
           <ButtonLink href="/submit">{text.submit.link}</ButtonLink>
         </div>
       </div>
-      <dl className={styles.totals}>
-        <Field label={text.projectCount}>
-          <span className={styles.total}>{projects.length}</span>
-        </Field>
-        <Field label={text.totalCost}>
-          <span className={styles.total}>{formatCost(totalCost, language)}</span>
-        </Field>
-      </dl>
+      {projects && (
+        <dl className={styles.totals}>
+          <Field label={text.projectCount}>
+            <span className={styles.total}>{projects.length}</span>
+          </Field>
+          <Field label={text.totalCost}>
+            <span className={styles.total}>
+              {formatCost(
+                projects.reduce((sum, project) => sum + project.cost, 0),
+                language,
+              )}
+            </span>
+          </Field>
+        </dl>
+      )}
     </div>
   );
 }

@@ -34,6 +34,7 @@ export type Dictionary = {
   noResults: string;
   clearFilters: string;
   sampleData: string;
+  loadFailed: string;
   fields: {
     title: string;
     owner: string;
@@ -67,6 +68,7 @@ export type Dictionary = {
     errors: Record<ProjectFieldError, string>;
     checkFields: string;
     saveFailed: string;
+    unavailable: string;
     success: string;
   };
 };
@@ -86,6 +88,7 @@ const dictionaries: Record<Language, Dictionary> = {
     noResults: "No projects match your search and phase.",
     clearFilters: "Show all projects",
     sampleData: "All projects, people and costs shown here are made up.",
+    loadFailed: "The projects could not be loaded. Refresh the page to try again.",
     fields: {
       title: "Project title",
       owner: "Project owner",
@@ -147,6 +150,7 @@ const dictionaries: Record<Language, Dictionary> = {
       },
       checkFields: "The project was not submitted. Check the marked fields.",
       saveFailed: "The project could not be saved. Your entries are still here, so try again.",
+      unavailable: "The form is not available right now. Refresh the page to try again.",
       success: "Project submitted to the Team Leader:",
     },
   },
@@ -164,6 +168,7 @@ const dictionaries: Record<Language, Dictionary> = {
     noResults: "لا توجد مشاريع تطابق البحث والمرحلة المحددة.",
     clearFilters: "عرض جميع المشاريع",
     sampleData: "جميع المشاريع والأشخاص والتكاليف المعروضة هنا غير حقيقية.",
+    loadFailed: "تعذر تحميل المشاريع. حدّث الصفحة للمحاولة مرة أخرى.",
     fields: {
       title: "عنوان المشروع",
       owner: "مالك المشروع",
@@ -225,6 +230,7 @@ const dictionaries: Record<Language, Dictionary> = {
       },
       checkFields: "لم يتم تقديم المشروع. راجع الحقول المحددة.",
       saveFailed: "تعذر حفظ المشروع. بياناتك ما زالت هنا، حاول مرة أخرى.",
+      unavailable: "النموذج غير متاح حاليًا. حدّث الصفحة للمحاولة مرة أخرى.",
       success: "تم تقديم المشروع إلى رئيس الفريق:",
     },
   },
