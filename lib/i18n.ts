@@ -1,3 +1,4 @@
+import type { AccountFailure, SignUpField, SignUpFieldError } from "./account-form";
 import type { Weekday } from "./hijri";
 import type { ProjectField, ProjectFieldError } from "./project-form";
 import type { Phase } from "./projects";
@@ -17,6 +18,13 @@ export function isLanguage(value: unknown): value is Language {
 
 export function directionOf(language: Language) {
   return language === "ar" ? "rtl" : "ltr";
+}
+
+const signInNotices = ["checkEmail", "confirmed", "linkFailed", "deleted"] as const;
+export type SignInNotice = (typeof signInNotices)[number];
+
+export function isSignInNotice(value: unknown): value is SignInNotice {
+  return signInNotices.includes(value as SignInNotice);
 }
 
 export type Dictionary = {
@@ -54,6 +62,31 @@ export type Dictionary = {
     /** Marks the year as Hijri. */
     era: string;
     comma: string;
+  };
+  account: {
+    signIn: string;
+    signInIntro: string;
+    signUp: string;
+    signUpIntro: string;
+    noAccount: string;
+    haveAccount: string;
+    working: string;
+    choose: string;
+    labels: Record<SignUpField, string>;
+    hints: Partial<Record<SignUpField, string>>;
+    errors: Record<SignUpFieldError, string>;
+    failures: Record<AccountFailure, string>;
+    checkFields: string;
+    notices: Record<SignInNotice, string>;
+    profile: string;
+    profileFailed: string;
+    signOut: string;
+    deleteAccount: string;
+    deleteTitle: string;
+    deleteWarning: string;
+    wrongPassword: string;
+    deleteForever: string;
+    cancel: string;
   };
   submit: {
     link: string;
@@ -121,6 +154,63 @@ const dictionaries: Record<Language, Dictionary> = {
       era: "AH",
       comma: ",",
     },
+    account: {
+      signIn: "Sign in",
+      signInIntro: "Use your email and password to open the dashboard.",
+      signUp: "Sign up",
+      signUpIntro: "Create your account to view and submit projects. Every field is required.",
+      noAccount: "No account yet?",
+      haveAccount: "Already have an account?",
+      working: "Please wait…",
+      choose: "Choose one",
+      labels: {
+        name: "Name",
+        email: "Email",
+        password: "Password",
+        department: "Department",
+        birthDate: "Date of birth",
+        phone: "Phone number",
+      },
+      hints: { password: "At least 8 characters", phone: "8 digits, for example 5000 0000" },
+      errors: {
+        required: "Fill in this field.",
+        nameLength: "Use 100 characters or fewer.",
+        email: "Enter a full email address, for example name@example.com.",
+        emailRefused: "This email address cannot be used. Use one that can receive emails.",
+        password: "Use at least 8 characters, and no more than 72.",
+        weakPassword: "This password is too easy to guess. Choose a stronger one.",
+        choice: "Choose one from the list.",
+        birthDate: "Enter a full date of birth that is not in the future.",
+        phone: "Enter an 8-digit phone number.",
+      },
+      failures: {
+        wrongDetails: "The email or password is not correct.",
+        notConfirmed: "Confirm your email first. Open the link we sent you, then sign in.",
+        emailNotAllowed:
+          "We cannot send a confirmation email to this address yet. Ask the site owner for help.",
+        emailLimit:
+          "Your account was not created, because too many confirmation emails were sent. Wait an hour, then sign up again.",
+        tooMany: "Too many tries in a short time. Wait a while, then try again.",
+        unavailable: "This is not working right now. Try again in a moment.",
+      },
+      checkFields: "Your account was not created. Check the marked fields.",
+      notices: {
+        checkEmail: "Almost done. Open the link we sent to your email, then sign in.",
+        confirmed: "Your email is confirmed. You can sign in now.",
+        linkFailed: "This link did not work. It may be old or already used. Try signing in.",
+        deleted: "Your account was deleted.",
+      },
+      profile: "Profile",
+      profileFailed: "Your profile could not be loaded. Refresh the page to try again.",
+      signOut: "Log out",
+      deleteAccount: "Delete account",
+      deleteTitle: "Delete your account?",
+      deleteWarning:
+        "Your personal details will be deleted and cannot be brought back. Your projects stay and show “Deleted user”. Enter your password to continue.",
+      wrongPassword: "The password is not correct. Your account was not deleted.",
+      deleteForever: "Delete my account",
+      cancel: "Keep my account",
+    },
     submit: {
       link: "Submit a project",
       heading: "Submit a project",
@@ -130,7 +220,6 @@ const dictionaries: Record<Language, Dictionary> = {
         titleEn: "Project title in English",
         titleAr: "Project title in Arabic",
         owner: "Project owner",
-        engineer: "Submitted by",
         startDate: "Commencement date",
         completionDate: "Completion date",
         cost: "Total cost (KWD)",
@@ -201,6 +290,63 @@ const dictionaries: Record<Language, Dictionary> = {
       era: "هـ",
       comma: "،",
     },
+    account: {
+      signIn: "تسجيل الدخول",
+      signInIntro: "استخدم بريدك الإلكتروني وكلمة المرور لفتح لوحة المشاريع.",
+      signUp: "إنشاء حساب",
+      signUpIntro: "أنشئ حسابك لعرض المشاريع وتقديمها. جميع الحقول مطلوبة.",
+      noAccount: "ليس لديك حساب؟",
+      haveAccount: "لديك حساب بالفعل؟",
+      working: "يرجى الانتظار…",
+      choose: "اختر من القائمة",
+      labels: {
+        name: "الاسم",
+        email: "البريد الإلكتروني",
+        password: "كلمة المرور",
+        department: "الإدارة",
+        birthDate: "تاريخ الميلاد",
+        phone: "رقم الهاتف",
+      },
+      hints: { password: "8 أحرف على الأقل", phone: "8 أرقام، مثال: 50000000" },
+      errors: {
+        required: "املأ هذا الحقل.",
+        nameLength: "استخدم 100 حرف أو أقل.",
+        email: "أدخل بريدًا إلكترونيًا كاملًا، مثال: name@example.com",
+        emailRefused: "لا يمكن استخدام هذا البريد. استخدم بريدًا يستقبل الرسائل.",
+        password: "استخدم 8 أحرف على الأقل، وبحد أقصى 72.",
+        weakPassword: "كلمة المرور سهلة التخمين. اختر كلمة أقوى.",
+        choice: "اختر من القائمة.",
+        birthDate: "أدخل تاريخ ميلاد كاملًا لا يقع في المستقبل.",
+        phone: "أدخل رقم هاتف من 8 أرقام.",
+      },
+      failures: {
+        wrongDetails: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+        notConfirmed: "أكّد بريدك الإلكتروني أولًا. افتح الرابط الذي أرسلناه إليك ثم سجّل الدخول.",
+        emailNotAllowed:
+          "لا يمكننا إرسال رسالة تأكيد إلى هذا العنوان حاليًا. اطلب المساعدة من مالك الموقع.",
+        emailLimit:
+          "لم يتم إنشاء حسابك لأن عددًا كبيرًا من رسائل التأكيد أُرسل. انتظر ساعة ثم سجّل مرة أخرى.",
+        tooMany: "محاولات كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.",
+        unavailable: "الخدمة لا تعمل حاليًا. حاول مرة أخرى بعد قليل.",
+      },
+      checkFields: "لم يتم إنشاء حسابك. راجع الحقول المحددة.",
+      notices: {
+        checkEmail: "بقيت خطوة واحدة. افتح الرابط الذي أرسلناه إلى بريدك ثم سجّل الدخول.",
+        confirmed: "تم تأكيد بريدك الإلكتروني. يمكنك تسجيل الدخول الآن.",
+        linkFailed: "لم يعمل هذا الرابط. قد يكون قديمًا أو مستخدمًا من قبل. جرّب تسجيل الدخول.",
+        deleted: "تم حذف حسابك.",
+      },
+      profile: "الملف الشخصي",
+      profileFailed: "تعذر تحميل ملفك الشخصي. حدّث الصفحة للمحاولة مرة أخرى.",
+      signOut: "تسجيل الخروج",
+      deleteAccount: "حذف الحساب",
+      deleteTitle: "هل تريد حذف حسابك؟",
+      deleteWarning:
+        "ستُحذف بياناتك الشخصية ولا يمكن استرجاعها. ستبقى مشاريعك ويظهر عليها «مستخدم محذوف». أدخل كلمة المرور للمتابعة.",
+      wrongPassword: "كلمة المرور غير صحيحة. لم يتم حذف حسابك.",
+      deleteForever: "احذف حسابي",
+      cancel: "الاحتفاظ بحسابي",
+    },
     submit: {
       link: "تقديم مشروع",
       heading: "تقديم مشروع",
@@ -210,7 +356,6 @@ const dictionaries: Record<Language, Dictionary> = {
         titleEn: "عنوان المشروع بالإنجليزية",
         titleAr: "عنوان المشروع بالعربية",
         owner: "مالك المشروع",
-        engineer: "مقدم من",
         startDate: "تاريخ البدء",
         completionDate: "تاريخ الإنجاز",
         cost: "التكلفة الإجمالية (د.ك)",

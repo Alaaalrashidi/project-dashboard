@@ -11,7 +11,9 @@ type Props = {
   /** Give options to show a list to choose from. */
   options?: Option[];
   placeholder?: string;
-  type?: "text" | "date";
+  type?: "text" | "date" | "email" | "password" | "tel";
+  autoComplete?: string;
+  autoFocus?: boolean;
   inputMode?: "decimal";
   /** Language of the typed text, when it differs from the page. */
   textLanguage?: "en" | "ar";
@@ -30,6 +32,8 @@ export function FormField({
   options,
   placeholder,
   type = "text",
+  autoComplete = "off",
+  autoFocus,
   inputMode,
   textLanguage,
   onValueChange,
@@ -37,6 +41,9 @@ export function FormField({
 }: Props) {
   const hintId = `${name}-hint`;
   const errorId = `${name}-error`;
+  // Emails, passwords and phone numbers read left to right in Arabic too.
+  const leftToRight = textLanguage === "en" || ["email", "password", "tel"].includes(type);
+  const direction = textLanguage === "ar" ? "rtl" : leftToRight ? "ltr" : undefined;
   const shared = {
     id: name,
     name,
@@ -67,9 +74,10 @@ export function FormField({
           type={type}
           onChange={onValueChange && ((event) => onValueChange(event.target.value))}
           inputMode={inputMode}
-          autoComplete="off"
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
           lang={textLanguage}
-          dir={textLanguage && (textLanguage === "ar" ? "rtl" : "ltr")}
+          dir={direction}
         />
       )}
       {children}

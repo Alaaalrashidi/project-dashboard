@@ -4,8 +4,10 @@ import { ProjectBrowser } from "@/components/ProjectBrowser";
 import { getDictionary } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 import { getProjects } from "@/lib/project-store";
+import { requireUser } from "@/lib/session";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
+  await requireUser();
   const [language, projects, { submitted }] = await Promise.all([
     getLanguage(),
     getProjects(),

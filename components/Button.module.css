@@ -20,3 +20,29 @@
   background: var(--muted);
   cursor: progress;
 }
+
+.danger,
+.danger:hover {
+  background: var(--error);
+}
+
+.dangerOutline {
+  border: 1px solid var(--error);
+  background: transparent;
+  color: var(--error);
+}
+
+.dangerOutline:hover {
+  background: var(--error);
+  color: #fff;
+}
+
+.plain {
+  border: 1px solid var(--control-line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.plain:hover {
+  background: var(--page);
+}

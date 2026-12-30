@@ -8,7 +8,10 @@ type ProjectRow = {
   id: string;
   title_en: string;
   title_ar: string;
-  submitted_by: string;
+  /** Only on projects from before sign-in. */
+  submitted_by: string | null;
+  /** Empty when the account was deleted. */
+  submitter_name: string | null;
   start_date: string;
   completion_date: string;
   cost: number;
@@ -17,7 +20,11 @@ type ProjectRow = {
   phases: { phase: Phase }[];
 };
 
-function engineerName(number: string): Localized {
+const deletedUser: Localized = { en: "Deleted user", ar: "مستخدم محذوف" };
+
+function submitterOf({ submitter_name: name, submitted_by: number }: ProjectRow): Localized {
+  if (name) return { en: name, ar: name };
+  if (!number) return deletedUser;
   return (engineers as Record<string, Localized>)[number] ?? { en: number, ar: number };
 }
 
@@ -26,7 +33,7 @@ function toProject(row: ProjectRow): Project {
     id: row.id,
     title: { en: row.title_en, ar: row.title_ar },
     owner: { en: row.department.name_en, ar: row.department.name_ar },
-    submittedBy: engineerName(row.submitted_by),
+    submittedBy: submitterOf(row),
     startDate: row.start_date,
     completionDate: row.completion_date,
     cost: row.cost,
@@ -38,10 +45,10 @@ function toProject(row: ProjectRow): Project {
 export async function getProjects(): Promise<Project[] | null> {
   await connection(); // Read on every visit, never while building.
   try {
-    const { data } = await getDatabase()
+    const { data } = await (await getDatabase())
       .from("projects")
       .select(
-        "id, title_en, title_ar, submitted_by, start_date, completion_date, cost, department:departments(name_en, name_ar), phases:project_phases(phase)",
+        "id, title_en, title_ar, submitted_by, submitter_name, start_date, completion_date, cost, department:departments(name_en, name_ar), phases:project_phases(phase)",
       )
       .order("submitted_at", { ascending: false })
       .order("started_on", { referencedTable: "phases", ascending: false })
@@ -60,7 +67,7 @@ export async function getProjects(): Promise<Project[] | null> {
 export async function getDepartments(): Promise<Department[] | null> {
   await connection();
   try {
-    const { data } = await getDatabase()
+    const { data } = await (await getDatabase())
       .from("departments")
       .select("id, name_en, name_ar")
       .overrideTypes<{ id: number; name_en: string; name_ar: string }[], { merge: false }>()
@@ -80,11 +87,10 @@ export async function saveProject(
   project: NewProject,
 ): Promise<{ id: string } | { failed: "department" | "database" }> {
   try {
-    const { data, error } = await getDatabase().rpc("submit_project", {
+    const { data, error } = await (await getDatabase()).rpc("submit_project", {
       p_title_en: project.title.en,
       p_title_ar: project.title.ar,
       p_department_id: project.departmentId,
-      p_submitted_by: project.engineer,
       p_start_date: project.startDate,
       p_completion_date: project.completionDate,
       p_cost: project.cost,

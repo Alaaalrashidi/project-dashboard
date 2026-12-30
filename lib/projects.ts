@@ -21,8 +21,6 @@ export type Project = {
 export type NewProject = {
   title: Localized;
   departmentId: number;
-  /** Engineer number, for example 01. */
-  engineer: string;
   startDate: string;
   completionDate: string;
   cost: number;
@@ -38,7 +36,7 @@ const engineer = (number: string): Localized => ({
 });
 
 // Made-up data only. Never put real names or civil IDs here.
-/** The Senior Engineers who can be chosen on the submit form. */
+/** Names for projects from before sign-in, which only have an engineer number. */
 export const engineers = {
   "01": engineer("01"),
   "02": engineer("02"),

@@ -1,37 +1,26 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { submitProject } from "@/lib/actions";
-import { getDictionary, type Language, type Localized } from "@/lib/i18n";
+import { getDictionary, type Language } from "@/lib/i18n";
 import { emptyProjectForm, type ProjectField } from "@/lib/project-form";
-import { engineers, phases, type Department } from "@/lib/projects";
+import { phases, type Department } from "@/lib/projects";
 import { DateField } from "./DateField";
+import { departmentOptions } from "./departmentOptions";
 import { FormField } from "./FormField";
 import { Notice } from "./Notice";
 import { SubmitButton } from "./SubmitButton";
-import styles from "./SubmitProjectForm.module.css";
-
-function toOptions(choices: [value: string, label: Localized][], language: Language) {
-  return choices
-    .map(([value, label]) => ({ value, label: label[language] }))
-    .sort((a, b) => a.label.localeCompare(b.label, language));
-}
+import { useFocusFirstError } from "./useFocusFirstError";
+import styles from "./Form.module.css";
 
 type Props = { language: Language; departments: Department[] };
 
 export function SubmitProjectForm({ language, departments }: Props) {
   const [state, action, pending] = useActionState(submitProject, emptyProjectForm);
-  const form = useRef<HTMLFormElement>(null);
+  const form = useFocusFirstError(state.attempt);
   const dictionary = getDictionary(language);
   const text = dictionary.submit;
   const hasErrors = Object.keys(state.errors).length > 0;
-
-  // After a rejected submit, take the engineer to the first field to fix.
-  useEffect(() => {
-    if (state.attempt > 0) {
-      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-    }
-  }, [state.attempt]);
 
   function fieldProps(name: ProjectField) {
     const error = state.errors[name];
@@ -56,15 +45,7 @@ export function SubmitProjectForm({ language, departments }: Props) {
       <FormField {...fieldProps("titleAr")} textLanguage="ar" />
       <FormField
         {...fieldProps("owner")}
-        options={toOptions(
-          departments.map(({ id, name }) => [String(id), name]),
-          language,
-        )}
-        placeholder={text.choose}
-      />
-      <FormField
-        {...fieldProps("engineer")}
-        options={toOptions(Object.entries(engineers), language)}
+        options={departmentOptions(departments, language)}
         placeholder={text.choose}
       />
       <DateField {...fieldProps("startDate")} language={language} />

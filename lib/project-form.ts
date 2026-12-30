@@ -1,11 +1,11 @@
-import { engineers, phases, type NewProject, type Phase } from "./projects";
+import { toLatinDigits } from "./digits";
+import { phases, type NewProject, type Phase } from "./projects";
 
 /** Form fields, in the order they appear on the page. */
 export const projectFields = [
   "titleEn",
   "titleAr",
   "owner",
-  "engineer",
   "startDate",
   "completionDate",
   "cost",
@@ -37,9 +37,9 @@ export const emptyProjectForm: ProjectFormState = {
 const MAX_TITLE_LENGTH = 120;
 const MAX_COST = 999_999_999_999;
 
-/** True for a real calendar day between 2000 and 2100, written as 2026-12-27. */
-export function isRealDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "2000-01-01" || value > "2100-12-31") return false;
+/** True for a real calendar day in the given range, written as 2026-12-27. */
+export function isRealDate(value: string, earliest = "2000-01-01", latest = "2100-12-31") {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < earliest || value > latest) return false;
   const date = new Date(value);
   // Rejects days that do not exist, such as 30 February.
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
@@ -47,8 +47,7 @@ export function isRealDate(value: string) {
 
 /** Reads 250,000 and also ٢٥٠٬٠٠٠. Returns null when it is not a usable cost. */
 function readCost(value: string) {
-  const plain = value
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+  const plain = toLatinDigits(value)
     .replace(/٫/g, ".")
     .replace(/[,٬\s]/g, "");
   if (!/^\d+(\.\d{1,3})?$/.test(plain)) return null;
@@ -70,7 +69,6 @@ export function readProjectForm(formData: FormData) {
   }
   // The database checks that the department still exists.
   if (!/^\d{1,9}$/.test(values.owner)) errors.owner = "choice";
-  if (!Object.hasOwn(engineers, values.engineer)) errors.engineer = "choice";
   if (!phases.includes(values.phase as Phase)) errors.phase = "choice";
   if (!isRealDate(values.startDate)) errors.startDate = "date";
   if (!isRealDate(values.completionDate)) errors.completionDate = "date";
@@ -88,7 +86,6 @@ export function readProjectForm(formData: FormData) {
     project = {
       title: { en: values.titleEn, ar: values.titleAr },
       departmentId: Number(values.owner),
-      engineer: values.engineer,
       startDate: values.startDate,
       completionDate: values.completionDate,
       cost,

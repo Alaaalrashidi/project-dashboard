@@ -1,7 +1,14 @@
 .page {
-  max-width: 48rem;
   margin-inline: auto;
   padding-top: clamp(1rem, 3vw, 2rem);
+}
+
+.wide {
+  max-width: 48rem;
+}
+
+.small {
+  max-width: 28rem;
 }
 
 .back {
@@ -19,7 +26,13 @@
   line-height: 1.25;
 }
 
+/* Space between the heading area and the content. */
+.title:not(:has(+ .intro)),
 .intro {
-  margin-block: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.intro {
+  margin-top: 0.5rem;
   color: var(--muted);
 }
