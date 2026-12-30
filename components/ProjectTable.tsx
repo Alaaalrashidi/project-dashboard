@@ -1,6 +1,7 @@
 import { formatCost, formatDate } from "@/lib/format";
 import { getDictionary, type Language } from "@/lib/i18n";
 import type { Project, Role } from "@/lib/projects";
+import { PersonName } from "./PersonName";
 import { PhaseTrack } from "./PhaseTrack";
 import { ProjectActions } from "./ProjectActions";
 import { StatusBadge } from "./StatusBadge";
@@ -39,7 +40,11 @@ export function ProjectTable({ language, role, projects }: Props) {
               )}
             </th>
             <td>{project.owner[language]}</td>
-            {showSubmitter && <td className={styles.name}>{project.submittedBy[language]}</td>}
+            {showSubmitter && (
+              <td className={styles.name}>
+                <PersonName name={project.submittedBy[language]} photo={project.submitterPhoto} />
+              </td>
+            )}
             <td className={styles.nowrap}>{formatDate(project.startDate, language)}</td>
             <td className={styles.nowrap}>{formatDate(project.completionDate, language)}</td>
             <td className={styles.cost}>{formatCost(project.cost, language)}</td>

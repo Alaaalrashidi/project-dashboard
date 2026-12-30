@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { Localized } from "./i18n";
+import { toPhotoUrl } from "./photo-store";
 import { engineers, type Department, type NewProject, type Phase, type Project } from "./projects";
 import { getDatabase } from "./supabase";
 
@@ -13,6 +14,7 @@ type ProjectRow = {
   submitted_by: string | null;
   /** Empty when the account was deleted. */
   submitter_name: string | null;
+  submitter_photo: string | null;
   start_date: string;
   completion_date: string;
   cost: number;
@@ -41,6 +43,7 @@ function toProject(row: ProjectRow): Project {
     owner: { en: row.department.name_en, ar: row.department.name_ar },
     departmentId: row.department_id,
     submittedBy: submitterOf(row),
+    submitterPhoto: toPhotoUrl(row.submitter_photo),
     startDate: row.start_date,
     completionDate: row.completion_date,
     cost: row.cost,
@@ -55,7 +58,7 @@ function selectProjects(database: Awaited<ReturnType<typeof getDatabase>>) {
   return database
     .from("projects")
     .select(
-      "id, title_en, title_ar, submitted_by, submitter_name, start_date, completion_date, cost, department_id, review_status, review_comment, cancelled_at, updated_at, department:departments(name_en, name_ar), phases:project_phases(phase)",
+      "id, title_en, title_ar, submitted_by, submitter_name, submitter_photo, start_date, completion_date, cost, department_id, review_status, review_comment, cancelled_at, updated_at, department:departments(name_en, name_ar), phases:project_phases(phase)",
     )
     .order("submitted_at", { ascending: false })
     .order("started_on", { referencedTable: "phases", ascending: false })

@@ -13,6 +13,7 @@ export type Project = {
   owner: Localized;
   departmentId: number;
   submittedBy: Localized;
+  submitterPhoto: string | null;
   /** ISO dates, for example 2026-03-01. */
   startDate: string;
   completionDate: string;

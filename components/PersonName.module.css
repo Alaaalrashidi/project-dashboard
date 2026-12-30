@@ -1,0 +1,10 @@
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -116,6 +116,14 @@ export type Dictionary = {
     deleteForever: string;
     cancel: string;
   };
+  photo: {
+    title: string;
+    whoSees: Record<Role, string>;
+    upload: string;
+    change: string;
+    remove: string;
+    results: Record<"saved" | "removed" | "notPicture" | "failed", string>;
+  };
   submit: {
     link: string;
     heading: string;
@@ -298,10 +306,26 @@ const dictionaries: Record<Language, Dictionary> = {
       deleteAccount: "Delete account",
       deleteTitle: "Delete your account?",
       deleteWarning:
-        "Your personal details will be deleted and cannot be brought back. Your projects stay and show “Deleted user”. Enter your password to continue.",
+        "Your personal details and photo will be deleted and cannot be brought back. Your projects stay and show “Deleted user”. Enter your password to continue.",
       wrongPassword: "The password is not correct. Your account was not deleted.",
       deleteForever: "Delete my account",
       cancel: "Keep my account",
+    },
+    photo: {
+      title: "Profile photo",
+      whoSees: {
+        engineer: "Only you and the Team Leader can see your photo.",
+        team_leader: "Only you can see your photo.",
+      },
+      upload: "Upload a photo",
+      change: "Change photo",
+      remove: "Remove photo",
+      results: {
+        saved: "Your photo is saved.",
+        removed: "Your photo is removed.",
+        notPicture: "This file cannot be used. Choose a JPG, PNG or WebP picture.",
+        failed: "This did not work. Check your connection, then try again.",
+      },
     },
     submit: {
       link: "Submit a project",
@@ -496,10 +520,26 @@ const dictionaries: Record<Language, Dictionary> = {
       deleteAccount: "حذف الحساب",
       deleteTitle: "هل تريد حذف حسابك؟",
       deleteWarning:
-        "ستُحذف بياناتك الشخصية ولا يمكن استرجاعها. ستبقى مشاريعك ويظهر عليها «مستخدم محذوف». أدخل كلمة المرور للمتابعة.",
+        "ستُحذف بياناتك الشخصية وصورتك ولا يمكن استرجاعها. ستبقى مشاريعك ويظهر عليها «مستخدم محذوف». أدخل كلمة المرور للمتابعة.",
       wrongPassword: "كلمة المرور غير صحيحة. لم يتم حذف حسابك.",
       deleteForever: "احذف حسابي",
       cancel: "الاحتفاظ بحسابي",
+    },
+    photo: {
+      title: "الصورة الشخصية",
+      whoSees: {
+        engineer: "أنت ورئيس الفريق فقط يمكنكما رؤية صورتك.",
+        team_leader: "أنت فقط يمكنك رؤية صورتك.",
+      },
+      upload: "إضافة صورة",
+      change: "تغيير الصورة",
+      remove: "حذف الصورة",
+      results: {
+        saved: "تم حفظ صورتك.",
+        removed: "تم حذف صورتك.",
+        notPicture: "لا يمكن استخدام هذا الملف. اختر صورة بصيغة JPG أو PNG أو WebP.",
+        failed: "لم تنجح العملية. تحقق من الاتصال ثم حاول مرة أخرى.",
+      },
     },
     submit: {
       link: "تقديم مشروع",

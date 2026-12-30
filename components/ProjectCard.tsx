@@ -2,6 +2,7 @@ import { formatCost, formatDate } from "@/lib/format";
 import { getDictionary, type Language } from "@/lib/i18n";
 import type { Project } from "@/lib/projects";
 import { Field } from "./Field";
+import { PersonName } from "./PersonName";
 import { PhaseTrack } from "./PhaseTrack";
 import { StatusBadge } from "./StatusBadge";
 import styles from "./ProjectCard.module.css";
@@ -36,7 +37,9 @@ export function ProjectCard({ language, project, showSubmitter, children }: Prop
         <Field label={fields.completion}>{formatDate(project.completionDate, language)}</Field>
         <Field label={fields.owner}>{project.owner[language]}</Field>
         {showSubmitter && (
-          <Field label={fields.submittedBy}>{project.submittedBy[language]}</Field>
+          <Field label={fields.submittedBy}>
+            <PersonName name={project.submittedBy[language]} photo={project.submitterPhoto} />
+          </Field>
         )}
         <Field className={styles.full} label={fields.cost}>
           <strong className={styles.cost}>{formatCost(project.cost, language)}</strong>

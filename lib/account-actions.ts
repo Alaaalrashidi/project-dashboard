@@ -1,6 +1,7 @@
 "use server";
 
 import type { AuthError } from "@supabase/supabase-js";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -10,6 +11,7 @@ import {
   type SignInState,
   type SignUpState,
 } from "./account-form";
+import { deletePhoto } from "./photo-store";
 import { requireUser } from "./session";
 import { getDatabase, getSeparateDatabase } from "./supabase";
 
@@ -72,11 +74,13 @@ export async function signIn(previous: SignInState, formData: FormData): Promise
 
   const { error } = await (await getDatabase()).auth.signInWithPassword({ email, password });
   if (error) return { attempt, email, failure: toFailure(error) };
+  revalidatePath("/", "layout"); // The top bar shows who is signed in.
   redirect("/");
 }
 
 export async function signOut() {
   await (await getDatabase()).auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
   redirect("/sign-in");
 }
 
@@ -94,6 +98,11 @@ export async function deleteAccount(
   const { error } = await confirmed.auth.signInWithPassword({ email: user.email, password });
   if (error) return { attempt, failure: toFailure(error) };
 
+  // The photo goes first, because nobody can remove it once the account is gone.
+  if (!(await deletePhoto(user.id, confirmed))) {
+    await confirmed.auth.signOut({ scope: "local" });
+    return { attempt, failure: "unavailable" };
+  }
   const { error: deleteError } = await confirmed.rpc("delete_account");
   if (deleteError) {
     console.error("Could not delete the account", deleteError);
@@ -101,5 +110,6 @@ export async function deleteAccount(
     return { attempt, failure: "unavailable" };
   }
   await (await getDatabase()).auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
   redirect("/sign-in?notice=deleted");
 }

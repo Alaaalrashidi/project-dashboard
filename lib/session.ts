@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import type { Localized } from "./i18n";
+import { toPhotoUrl } from "./photo-store";
 import type { Role } from "./projects";
 import { getDatabase } from "./supabase";
 
@@ -37,6 +38,8 @@ export type Profile = {
   birthDate: string;
   phone: string;
   role: Role;
+  /** Address of their photo. Null when they have none. */
+  photo: string | null;
 };
 
 type ProfileRow = {
@@ -44,6 +47,7 @@ type ProfileRow = {
   date_of_birth: string;
   phone: string;
   role: Role;
+  photo: string | null;
   department: { name_en: string; name_ar: string };
 };
 
@@ -53,7 +57,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   try {
     const { data } = await (await getDatabase())
       .from("profiles")
-      .select("full_name, date_of_birth, phone, role, department:departments(name_en, name_ar)")
+      .select("full_name, date_of_birth, phone, role, photo, department:departments(name_en, name_ar)")
       .eq("id", user.id)
       .single()
       .overrideTypes<ProfileRow, { merge: false }>()
@@ -65,6 +69,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
       birthDate: data.date_of_birth,
       phone: data.phone,
       role: data.role,
+      photo: toPhotoUrl(data.photo),
     };
   } catch (error) {
     console.error("Could not load the profile", error);

@@ -3,6 +3,7 @@ import { DeleteAccount } from "@/components/DeleteAccount";
 import { FormPage } from "@/components/FormPage";
 import { Notice } from "@/components/Notice";
 import { ProfileDetails } from "@/components/ProfileDetails";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { getDictionary } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 import { getProfile } from "@/lib/session";
@@ -19,7 +20,15 @@ export default async function ProfilePage() {
   return (
     <FormPage title={text.account.profile} back={text.submit.back}>
       {profile ? (
-        <ProfileDetails language={language} profile={profile} />
+        <>
+          <ProfilePhoto
+            language={language}
+            name={profile.name}
+            photo={profile.photo}
+            role={profile.role}
+          />
+          <ProfileDetails language={language} profile={profile} />
+        </>
       ) : (
         <Notice kind="error">{text.account.profileFailed}</Notice>
       )}

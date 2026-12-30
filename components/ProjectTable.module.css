@@ -55,8 +55,7 @@
 }
 
 .name {
-  min-width: 7rem;
-  overflow-wrap: anywhere;
+  min-width: 10rem;
 }
 
 .comment {
