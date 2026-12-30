@@ -1,4 +1,5 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { Localized } from "./i18n";
 import { engineers, type Department, type NewProject, type Phase, type Project } from "./projects";
@@ -15,6 +16,11 @@ type ProjectRow = {
   start_date: string;
   completion_date: string;
   cost: number;
+  department_id: number;
+  review_status: "pending" | "approved" | "returned";
+  review_comment: string | null;
+  cancelled_at: string | null;
+  updated_at: string;
   department: { name_en: string; name_ar: string };
   /** Only the current phase is requested. */
   phases: { phase: Phase }[];
@@ -33,27 +39,38 @@ function toProject(row: ProjectRow): Project {
     id: row.id,
     title: { en: row.title_en, ar: row.title_ar },
     owner: { en: row.department.name_en, ar: row.department.name_ar },
+    departmentId: row.department_id,
     submittedBy: submitterOf(row),
     startDate: row.start_date,
     completionDate: row.completion_date,
     cost: row.cost,
     phase: row.phases[0]?.phase ?? "planning",
+    status: row.cancelled_at ? "cancelled" : row.review_status,
+    reviewComment: row.review_comment,
+    updatedAt: row.updated_at,
   };
 }
 
-/** Every project, newest submission first. Null when the database cannot be read. */
+function selectProjects(database: Awaited<ReturnType<typeof getDatabase>>) {
+  return database
+    .from("projects")
+    .select(
+      "id, title_en, title_ar, submitted_by, submitter_name, start_date, completion_date, cost, department_id, review_status, review_comment, cancelled_at, updated_at, department:departments(name_en, name_ar), phases:project_phases(phase)",
+    )
+    .order("submitted_at", { ascending: false })
+    .order("started_on", { referencedTable: "phases", ascending: false })
+    .order("id", { referencedTable: "phases", ascending: false })
+    .limit(1, { referencedTable: "phases" });
+}
+
+/**
+ * The projects this person may see, newest submission first: their own, or all
+ * of them for a Team Leader. Null when the database cannot be read.
+ */
 export async function getProjects(): Promise<Project[] | null> {
   await connection(); // Read on every visit, never while building.
   try {
-    const { data } = await (await getDatabase())
-      .from("projects")
-      .select(
-        "id, title_en, title_ar, submitted_by, submitter_name, start_date, completion_date, cost, department:departments(name_en, name_ar), phases:project_phases(phase)",
-      )
-      .order("submitted_at", { ascending: false })
-      .order("started_on", { referencedTable: "phases", ascending: false })
-      .order("id", { referencedTable: "phases", ascending: false })
-      .limit(1, { referencedTable: "phases" })
+    const { data } = await selectProjects(await getDatabase())
       .overrideTypes<ProjectRow[], { merge: false }>()
       .throwOnError();
     return data.map(toProject);
@@ -61,6 +78,13 @@ export async function getProjects(): Promise<Project[] | null> {
     console.error("Could not load the projects", error);
     return null;
   }
+}
+
+/** One project that can still be changed. Anything else goes back to the dashboard. */
+export async function requireOpenProject(id: string): Promise<Project> {
+  const project = (await getProjects())?.find((one) => one.id === id);
+  if (!project || project.status === "cancelled") redirect("/");
+  return project;
 }
 
 /** The project owners to choose from. Null when the database cannot be read. */
@@ -82,26 +106,68 @@ export async function getDepartments(): Promise<Department[] | null> {
 /** Postgres code for a link to a row that does not exist. */
 const UNKNOWN_LINK = "23503";
 
-/** Saves a project with its first phase, and returns its id. */
-export async function saveProject(
-  project: NewProject,
-): Promise<{ id: string } | { failed: "department" | "database" }> {
-  try {
-    const { data, error } = await (await getDatabase()).rpc("submit_project", {
-      p_title_en: project.title.en,
-      p_title_ar: project.title.ar,
-      p_department_id: project.departmentId,
-      p_start_date: project.startDate,
-      p_completion_date: project.completionDate,
-      p_cost: project.cost,
-      p_phase: project.phase,
-    });
-    if (!error) return { id: data as string };
-    // The department was removed after the form was opened.
-    if (error.code === UNKNOWN_LINK) return { failed: "department" };
-    throw error;
-  } catch (error) {
-    console.error("Could not save the submitted project", error);
-    return { failed: "database" };
+export type Saved = { id: string } | { failed: "department" | "database" };
+
+/** Runs one of the database's own functions, which check who is asking. */
+async function run(name: string, values: Record<string, unknown>) {
+  return (await getDatabase()).rpc(name, values);
+}
+
+function toFailure(error: unknown): Saved {
+  // The department was removed after the form was opened.
+  if ((error as { code?: string }).code === UNKNOWN_LINK) return { failed: "department" };
+  console.error("Could not save the project", error);
+  return { failed: "database" };
+}
+
+function toValues(project: NewProject) {
+  return {
+    p_title_en: project.title.en,
+    p_title_ar: project.title.ar,
+    p_department_id: project.departmentId,
+    p_start_date: project.startDate,
+    p_completion_date: project.completionDate,
+    p_cost: project.cost,
+    p_phase: project.phase,
+  };
+}
+
+/** Saves a new project with its first phase. */
+export async function saveProject(project: NewProject): Promise<Saved> {
+  const { data, error } = await run("submit_project", toValues(project));
+  return error ? toFailure(error) : { id: data as string };
+}
+
+/** Saves changes to the person's own project and sends it back for review. */
+export async function updateProject(id: string, project: NewProject): Promise<Saved> {
+  const { data, error } = await run("update_project", { p_id: id, ...toValues(project) });
+  if (error) return toFailure(error);
+  return data ? { id } : { failed: "database" };
+}
+
+/** False when the project is not theirs, is already cancelled, or could not be saved. */
+export async function cancelProject(id: string): Promise<boolean> {
+  const { data, error } = await run("cancel_project", { p_id: id });
+  if (error) console.error("Could not cancel the project", error);
+  return data === true;
+}
+
+/** Saves the Team Leader's decision on the exact version they were looking at. */
+export async function reviewProject(
+  id: string,
+  decision: "approved" | "returned",
+  comment: string,
+  updatedAt: string,
+): Promise<"saved" | "changed" | "unavailable"> {
+  const { data, error } = await run("review_project", {
+    p_id: id,
+    p_decision: decision,
+    p_comment: comment,
+    p_updated_at: updatedAt,
+  });
+  if (error) {
+    console.error("Could not save the decision", error);
+    return "unavailable";
   }
+  return data ? "saved" : "changed";
 }

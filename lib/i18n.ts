@@ -1,7 +1,7 @@
 import type { AccountFailure, SignUpField, SignUpFieldError } from "./account-form";
 import type { Weekday } from "./hijri";
 import type { ProjectField, ProjectFieldError } from "./project-form";
-import type { Phase } from "./projects";
+import type { Phase, ProjectStatus, Role } from "./projects";
 
 export const languages = ["en", "ar"] as const;
 export type Language = (typeof languages)[number];
@@ -27,14 +27,39 @@ export function isSignInNotice(value: unknown): value is SignInNotice {
   return signInNotices.includes(value as SignInNotice);
 }
 
+const projectNotices = ["submitted", "updated", "cancelled", "approved", "returned"] as const;
+export type ProjectNotice = (typeof projectNotices)[number];
+
+export function isProjectNotice(value: unknown): value is ProjectNotice {
+  return projectNotices.includes(value as ProjectNotice);
+}
+
 export type Dictionary = {
   siteName: string;
   /** Name of the other language, written in that language. */
   switchTo: string;
-  heading: string;
   intro: string;
+  roles: Record<Role, string>;
+  dashboards: Record<Role, { heading: string; intro: string; empty: string }>;
+  statuses: Record<ProjectStatus, string>;
+  projectNotices: Record<ProjectNotice, string>;
+  actions: { edit: string; cancel: string; review: string; changeDecision: string };
+  editPage: { heading: string; intro: string; save: string };
+  cancelPage: { heading: string; intro: string; confirm: string; keep: string; failed: string };
+  review: {
+    heading: string;
+    intro: string;
+    comment: string;
+    commentHint: string;
+    approve: string;
+    return: string;
+    errors: Record<"required" | "tooLong", string>;
+    failures: Record<"changed" | "unavailable", string>;
+  };
   projectCount: string;
   totalCost: string;
+  /** Used when the list also holds cancelled projects. */
+  activeCost: string;
   searchLabel: string;
   searchPlaceholder: string;
   filterLabel: string;
@@ -51,6 +76,8 @@ export type Dictionary = {
     completion: string;
     cost: string;
     phase: string;
+    status: string;
+    comment: string;
   };
   phases: Record<Phase, string>;
   weekdays: Record<Weekday, string>;
@@ -79,6 +106,7 @@ export type Dictionary = {
     checkFields: string;
     notices: Record<SignInNotice, string>;
     profile: string;
+    role: string;
     profileFailed: string;
     signOut: string;
     deleteAccount: string;
@@ -102,7 +130,6 @@ export type Dictionary = {
     checkFields: string;
     saveFailed: string;
     unavailable: string;
-    success: string;
   };
 };
 
@@ -110,10 +137,72 @@ const dictionaries: Record<Language, Dictionary> = {
   en: {
     siteName: "Project Dashboard",
     switchTo: "العربية",
-    heading: "All projects",
     intro: "Project details submitted by Senior Engineers to the Team Leader.",
+    roles: { engineer: "Senior Engineer", team_leader: "Team Leader" },
+    dashboards: {
+      engineer: {
+        heading: "My projects",
+        intro: "Projects you submitted to the Team Leader. Only you and the Team Leader see them.",
+        empty: "You have no projects yet. Submit your first one to see it here.",
+      },
+      team_leader: {
+        heading: "All projects",
+        intro: "Projects submitted by all Senior Engineers. Approve each one, or return it.",
+        empty: "No projects have been submitted yet.",
+      },
+    },
+    statuses: {
+      pending: "Waiting for review",
+      approved: "Approved",
+      returned: "Returned",
+      cancelled: "Cancelled",
+    },
+    projectNotices: {
+      submitted: "Project submitted to the Team Leader:",
+      updated: "Changes saved and sent to the Team Leader for review:",
+      cancelled: "Project cancelled:",
+      approved: "Project approved:",
+      returned: "Project returned to the engineer:",
+    },
+    actions: {
+      edit: "Edit",
+      cancel: "Cancel project",
+      review: "Review",
+      changeDecision: "Change decision",
+    },
+    editPage: {
+      heading: "Edit project",
+      intro: "Saving sends the project back to the Team Leader for review.",
+      save: "Save changes",
+    },
+    cancelPage: {
+      heading: "Cancel this project?",
+      intro:
+        "It stays in the list as cancelled. You will not be able to edit it or bring it back.",
+      confirm: "Yes, cancel project",
+      keep: "No, keep it",
+      failed: "The project was not cancelled. Go back to your projects and try again.",
+    },
+    review: {
+      heading: "Review project",
+      intro: "Check the details, then approve the project or return it to the engineer.",
+      comment: "Comment for the engineer",
+      commentHint: "Needed when you return a project. Up to 500 characters.",
+      approve: "Approve",
+      return: "Return to engineer",
+      errors: {
+        required: "Write what the engineer should change.",
+        tooLong: "Use 500 characters or fewer.",
+      },
+      failures: {
+        changed:
+          "Your decision was not saved, because this project changed while you had it open. Refresh the page and check it again.",
+        unavailable: "Your decision could not be saved. Try again in a moment.",
+      },
+    },
     projectCount: "Projects",
     totalCost: "Combined cost",
+    activeCost: "Combined cost, without cancelled",
     searchLabel: "Search projects",
     searchPlaceholder: "Title, owner or engineer",
     filterLabel: "Filter by phase",
@@ -130,6 +219,8 @@ const dictionaries: Record<Language, Dictionary> = {
       completion: "Completion date",
       cost: "Total cost",
       phase: "Phase",
+      status: "Status",
+      comment: "Team Leader's comment",
     },
     phases: {
       planning: "Planning",
@@ -201,6 +292,7 @@ const dictionaries: Record<Language, Dictionary> = {
         deleted: "Your account was deleted.",
       },
       profile: "Profile",
+      role: "Role",
       profileFailed: "Your profile could not be loaded. Refresh the page to try again.",
       signOut: "Log out",
       deleteAccount: "Delete account",
@@ -215,7 +307,7 @@ const dictionaries: Record<Language, Dictionary> = {
       link: "Submit a project",
       heading: "Submit a project",
       intro: "Enter the project details to send them to the Team Leader. Every field is required.",
-      back: "All projects",
+      back: "Back to projects",
       labels: {
         titleEn: "Project title in English",
         titleAr: "Project title in Arabic",
@@ -237,19 +329,78 @@ const dictionaries: Record<Language, Dictionary> = {
         dateOrder: "The completion date must be after the commencement date.",
         cost: "Enter a cost above 0 using numbers only.",
       },
-      checkFields: "The project was not submitted. Check the marked fields.",
+      checkFields: "The project was not saved. Check the marked fields.",
       saveFailed: "The project could not be saved. Your entries are still here, so try again.",
       unavailable: "The form is not available right now. Refresh the page to try again.",
-      success: "Project submitted to the Team Leader:",
     },
   },
   ar: {
     siteName: "لوحة المشاريع",
     switchTo: "English",
-    heading: "جميع المشاريع",
+    roles: { engineer: "كبير مهندسين", team_leader: "رئيس الفريق" },
+    dashboards: {
+      engineer: {
+        heading: "مشاريعي",
+        intro: "المشاريع التي قدمتها إلى رئيس الفريق. لا يراها غيرك وغير رئيس الفريق.",
+        empty: "ليس لديك مشاريع بعد. قدّم مشروعك الأول ليظهر هنا.",
+      },
+      team_leader: {
+        heading: "جميع المشاريع",
+        intro: "المشاريع المقدمة من جميع كبار المهندسين. اعتمد كل مشروع أو أعده.",
+        empty: "لم يتم تقديم أي مشاريع بعد.",
+      },
+    },
+    statuses: {
+      pending: "بانتظار المراجعة",
+      approved: "معتمد",
+      returned: "مُعاد",
+      cancelled: "ملغى",
+    },
+    projectNotices: {
+      submitted: "تم تقديم المشروع إلى رئيس الفريق:",
+      updated: "تم حفظ التعديلات وإرسالها إلى رئيس الفريق للمراجعة:",
+      cancelled: "تم إلغاء المشروع:",
+      approved: "تم اعتماد المشروع:",
+      returned: "تمت إعادة المشروع إلى المهندس:",
+    },
+    actions: {
+      edit: "تعديل",
+      cancel: "إلغاء المشروع",
+      review: "مراجعة",
+      changeDecision: "تغيير القرار",
+    },
+    editPage: {
+      heading: "تعديل المشروع",
+      intro: "عند الحفظ يعود المشروع إلى رئيس الفريق للمراجعة.",
+      save: "حفظ التعديلات",
+    },
+    cancelPage: {
+      heading: "هل تريد إلغاء هذا المشروع؟",
+      intro: "سيبقى في القائمة كمشروع ملغى، ولن تتمكن من تعديله أو استعادته.",
+      confirm: "نعم، ألغِ المشروع",
+      keep: "لا، أبقِ المشروع",
+      failed: "لم يتم إلغاء المشروع. ارجع إلى مشاريعك وحاول مرة أخرى.",
+    },
+    review: {
+      heading: "مراجعة المشروع",
+      intro: "راجع التفاصيل، ثم اعتمد المشروع أو أعده إلى المهندس.",
+      comment: "تعليق للمهندس",
+      commentHint: "مطلوب عند إعادة المشروع. بحد أقصى 500 حرف.",
+      approve: "اعتماد",
+      return: "إعادة إلى المهندس",
+      errors: {
+        required: "اكتب ما يجب على المهندس تعديله.",
+        tooLong: "استخدم 500 حرف أو أقل.",
+      },
+      failures: {
+        changed: "لم يُحفظ قرارك لأن المشروع تغيّر أثناء عرضه. حدّث الصفحة وراجعه مرة أخرى.",
+        unavailable: "تعذر حفظ قرارك. حاول مرة أخرى بعد قليل.",
+      },
+    },
     intro: "تفاصيل المشاريع المقدمة من كبار المهندسين إلى رئيس الفريق.",
     projectCount: "عدد المشاريع",
     totalCost: "إجمالي التكاليف",
+    activeCost: "إجمالي التكاليف دون الملغاة",
     searchLabel: "البحث في المشاريع",
     searchPlaceholder: "العنوان أو المالك أو المهندس",
     filterLabel: "التصفية حسب المرحلة",
@@ -266,6 +417,8 @@ const dictionaries: Record<Language, Dictionary> = {
       completion: "تاريخ الإنجاز",
       cost: "التكلفة الإجمالية",
       phase: "المرحلة",
+      status: "الحالة",
+      comment: "تعليق رئيس الفريق",
     },
     phases: {
       planning: "التخطيط",
@@ -337,6 +490,7 @@ const dictionaries: Record<Language, Dictionary> = {
         deleted: "تم حذف حسابك.",
       },
       profile: "الملف الشخصي",
+      role: "الدور",
       profileFailed: "تعذر تحميل ملفك الشخصي. حدّث الصفحة للمحاولة مرة أخرى.",
       signOut: "تسجيل الخروج",
       deleteAccount: "حذف الحساب",
@@ -351,7 +505,7 @@ const dictionaries: Record<Language, Dictionary> = {
       link: "تقديم مشروع",
       heading: "تقديم مشروع",
       intro: "أدخل تفاصيل المشروع لإرسالها إلى رئيس الفريق. جميع الحقول مطلوبة.",
-      back: "جميع المشاريع",
+      back: "العودة إلى المشاريع",
       labels: {
         titleEn: "عنوان المشروع بالإنجليزية",
         titleAr: "عنوان المشروع بالعربية",
@@ -373,10 +527,9 @@ const dictionaries: Record<Language, Dictionary> = {
         dateOrder: "يجب أن يكون تاريخ الإنجاز بعد تاريخ البدء.",
         cost: "أدخل تكلفة أكبر من 0 باستخدام الأرقام فقط.",
       },
-      checkFields: "لم يتم تقديم المشروع. راجع الحقول المحددة.",
+      checkFields: "لم يتم حفظ المشروع. راجع الحقول المحددة.",
       saveFailed: "تعذر حفظ المشروع. بياناتك ما زالت هنا، حاول مرة أخرى.",
       unavailable: "النموذج غير متاح حاليًا. حدّث الصفحة للمحاولة مرة أخرى.",
-      success: "تم تقديم المشروع إلى رئيس الفريق:",
     },
   },
 };

@@ -11,6 +11,8 @@ type Props = {
   /** Give options to show a list to choose from. */
   options?: Option[];
   placeholder?: string;
+  /** Give a number of lines for a longer text box. */
+  rows?: number;
   type?: "text" | "date" | "email" | "password" | "tel";
   autoComplete?: string;
   autoFocus?: boolean;
@@ -31,6 +33,7 @@ export function FormField({
   defaultValue,
   options,
   placeholder,
+  rows,
   type = "text",
   autoComplete = "off",
   autoFocus,
@@ -48,7 +51,7 @@ export function FormField({
     id: name,
     name,
     defaultValue,
-    required: true,
+    "aria-required": rows === undefined,
     "aria-invalid": Boolean(error),
     "aria-describedby": [hint && hintId, error && errorId].filter(Boolean).join(" ") || undefined,
     className: styles.control,
@@ -68,6 +71,8 @@ export function FormField({
             </option>
           ))}
         </select>
+      ) : rows ? (
+        <textarea {...shared} rows={rows} className={`${styles.control} ${styles.long}`} />
       ) : (
         <input
           {...shared}

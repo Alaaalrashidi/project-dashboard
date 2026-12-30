@@ -1,5 +1,5 @@
 import { toLatinDigits } from "./digits";
-import { phases, type NewProject, type Phase } from "./projects";
+import { phases, type NewProject, type Phase, type Project } from "./projects";
 
 /** Form fields, in the order they appear on the page. */
 export const projectFields = [
@@ -27,12 +27,22 @@ export type ProjectFormState = {
 
 const emptyValues = Object.fromEntries(projectFields.map((field) => [field, ""])) as Values;
 
-export const emptyProjectForm: ProjectFormState = {
-  attempt: 0,
-  values: emptyValues,
-  errors: {},
-  saveFailed: false,
-};
+export function newProjectForm(values: Values = emptyValues): ProjectFormState {
+  return { attempt: 0, values, errors: {}, saveFailed: false };
+}
+
+/** Fills the form with a saved project, for editing. */
+export function toFormValues(project: Project): Values {
+  return {
+    titleEn: project.title.en,
+    titleAr: project.title.ar,
+    owner: String(project.departmentId),
+    startDate: project.startDate,
+    completionDate: project.completionDate,
+    cost: String(project.cost),
+    phase: project.phase,
+  };
+}
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_COST = 999_999_999_999;

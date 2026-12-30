@@ -1,37 +1,39 @@
 import { Notice } from "@/components/Notice";
 import { PageHeading } from "@/components/PageHeading";
 import { ProjectBrowser } from "@/components/ProjectBrowser";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, isProjectNotice } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 import { getProjects } from "@/lib/project-store";
-import { requireUser } from "@/lib/session";
+import { getProfile } from "@/lib/session";
 
+/** The dashboard. The database returns only the projects this person may see. */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  await requireUser();
-  const [language, projects, { submitted }] = await Promise.all([
+  const [language, profile, projects, { done, project: id }] = await Promise.all([
     getLanguage(),
+    getProfile(),
     getProjects(),
     searchParams,
   ]);
-  if (!projects) {
+  const text = getDictionary(language);
+  if (!profile || !projects) {
     return (
       <>
-        <PageHeading language={language} />
-        <Notice kind="error">{getDictionary(language).loadFailed}</Notice>
+        <PageHeading language={language} role={profile?.role ?? "engineer"} />
+        <Notice kind="error">{text.loadFailed}</Notice>
       </>
     );
   }
-  const newProject = submitted && projects.find((project) => project.id === submitted);
+  const changed = isProjectNotice(done) && projects.find((project) => project.id === id);
 
   return (
     <>
-      <PageHeading language={language} projects={projects} />
-      {newProject && (
+      <PageHeading language={language} role={profile.role} projects={projects} />
+      {changed && (
         <Notice kind="success">
-          {getDictionary(language).submit.success} <strong>{newProject.title[language]}</strong>
+          {text.projectNotices[done]} <strong>{changed.title[language]}</strong>
         </Notice>
       )}
-      <ProjectBrowser language={language} projects={projects} />
+      <ProjectBrowser language={language} role={profile.role} projects={projects} />
     </>
   );
 }

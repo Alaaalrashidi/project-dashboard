@@ -1,0 +1,29 @@
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pending {
+  color: #8a4a05;
+  background: #fdf3e6;
+}
+
+.approved {
+  color: var(--done);
+  background: #e9f5f3;
+}
+
+.returned {
+  color: var(--error);
+  background: #fbeceb;
+}
+
+.cancelled {
+  color: var(--muted);
+  background: var(--page);
+}

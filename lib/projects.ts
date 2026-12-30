@@ -4,10 +4,14 @@ import type { Localized } from "./i18n";
 export const phases = ["planning", "design", "execution", "handover", "completed"] as const;
 export type Phase = (typeof phases)[number];
 
+export type Role = "engineer" | "team_leader";
+export type ProjectStatus = "pending" | "approved" | "returned" | "cancelled";
+
 export type Project = {
   id: string;
   title: Localized;
   owner: Localized;
+  departmentId: number;
   submittedBy: Localized;
   /** ISO dates, for example 2026-03-01. */
   startDate: string;
@@ -15,6 +19,11 @@ export type Project = {
   /** Total cost in Kuwaiti dinars. */
   cost: number;
   phase: Phase;
+  status: ProjectStatus;
+  /** What the Team Leader wrote with the latest decision. */
+  reviewComment: string | null;
+  /** Shows whether a project changed while someone was looking at it. */
+  updatedAt: string;
 };
 
 /** What the submit form sends to the database. */

@@ -53,3 +53,16 @@
   text-align: end;
   white-space: nowrap;
 }
+
+.name {
+  min-width: 7rem;
+  overflow-wrap: anywhere;
+}
+
+.comment {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}

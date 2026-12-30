@@ -23,6 +23,13 @@
   font-size: 1rem;
 }
 
+.long {
+  height: auto;
+  padding-block: 0.625rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
 .control[aria-invalid="true"] {
   border: 2px solid var(--error);
 }

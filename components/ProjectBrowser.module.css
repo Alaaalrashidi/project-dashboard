@@ -21,7 +21,7 @@
   display: grid;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 80rem) {
   .wide {
     display: block;
   }

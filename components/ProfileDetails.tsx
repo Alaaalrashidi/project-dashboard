@@ -5,11 +5,13 @@ import { Field } from "./Field";
 import styles from "./ProfileDetails.module.css";
 
 export function ProfileDetails({ language, profile }: { language: Language; profile: Profile }) {
-  const labels = getDictionary(language).account.labels;
+  const { roles, account } = getDictionary(language);
+  const labels = account.labels;
 
   return (
     <dl className={styles.details}>
       <Field label={labels.name}>{profile.name}</Field>
+      <Field label={account.role}>{roles[profile.role]}</Field>
       <Field label={labels.email}>
         <bdi dir="ltr">{profile.email}</bdi>
       </Field>

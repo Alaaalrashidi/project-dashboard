@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { getDictionary, languages, type Language } from "@/lib/i18n";
-import type { Project } from "@/lib/projects";
+import type { Project, Role } from "@/lib/projects";
 import { PhaseFilter, type PhaseChoice } from "./PhaseFilter";
+import { ProjectActions } from "./ProjectActions";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectTable } from "./ProjectTable";
 import { SearchField } from "./SearchField";
@@ -17,7 +18,9 @@ function matchesSearch(project: Project, search: string) {
   );
 }
 
-export function ProjectBrowser({ language, projects }: { language: Language; projects: Project[] }) {
+type Props = { language: Language; role: Role; projects: Project[] };
+
+export function ProjectBrowser({ language, role, projects }: Props) {
   const [search, setSearch] = useState("");
   const [phase, setPhase] = useState<PhaseChoice>("all");
   const text = getDictionary(language);
@@ -30,8 +33,10 @@ export function ProjectBrowser({ language, projects }: { language: Language; pro
     setPhase("all");
   }
 
+  if (projects.length === 0) return <p className={styles.empty}>{text.dashboards[role].empty}</p>;
+
   return (
-    <section aria-label={text.heading}>
+    <section aria-label={text.dashboards[role].heading}>
       <div className={styles.controls}>
         <PhaseFilter language={language} projects={found} value={phase} onChange={setPhase} />
         <SearchField
@@ -57,12 +62,18 @@ export function ProjectBrowser({ language, projects }: { language: Language; pro
         <>
           {/* Wide screens get the table, narrower ones get cards. CSS shows only one. */}
           <div className={styles.wide}>
-            <ProjectTable language={language} projects={visible} />
+            <ProjectTable language={language} role={role} projects={visible} />
           </div>
           <ul className={styles.narrow}>
             {visible.map((project) => (
               <li key={project.id}>
-                <ProjectCard language={language} project={project} />
+                <ProjectCard
+                  language={language}
+                  project={project}
+                  showSubmitter={role === "team_leader"}
+                >
+                  <ProjectActions language={language} role={role} project={project} />
+                </ProjectCard>
               </li>
             ))}
           </ul>

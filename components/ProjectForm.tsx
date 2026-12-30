@@ -1,9 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitProject } from "@/lib/actions";
 import { getDictionary, type Language } from "@/lib/i18n";
-import { emptyProjectForm, type ProjectField } from "@/lib/project-form";
+import { newProjectForm, type ProjectField, type ProjectFormState } from "@/lib/project-form";
 import { phases, type Department } from "@/lib/projects";
 import { DateField } from "./DateField";
 import { departmentOptions } from "./departmentOptions";
@@ -13,10 +12,18 @@ import { SubmitButton } from "./SubmitButton";
 import { useFocusFirstError } from "./useFocusFirstError";
 import styles from "./Form.module.css";
 
-type Props = { language: Language; departments: Department[] };
+type Props = {
+  language: Language;
+  departments: Department[];
+  action: (previous: ProjectFormState, formData: FormData) => Promise<ProjectFormState>;
+  /** What the project holds now, when editing one. */
+  values?: ProjectFormState["values"];
+  submitLabel: string;
+};
 
-export function SubmitProjectForm({ language, departments }: Props) {
-  const [state, action, pending] = useActionState(submitProject, emptyProjectForm);
+/** The project fields, used for both adding and editing. */
+export function ProjectForm({ language, departments, action, values, submitLabel }: Props) {
+  const [state, send, pending] = useActionState(action, newProjectForm(values));
   const form = useFocusFirstError(state.attempt);
   const dictionary = getDictionary(language);
   const text = dictionary.submit;
@@ -35,7 +42,7 @@ export function SubmitProjectForm({ language, departments }: Props) {
 
   return (
     // noValidate: the browser's own messages follow the browser's language, not the page's.
-    <form key={state.attempt} ref={form} action={action} noValidate className={styles.form}>
+    <form key={state.attempt} ref={form} action={send} noValidate className={styles.form}>
       {(hasErrors || state.saveFailed) && (
         <div className={styles.full}>
           <Notice kind="error">{state.saveFailed ? text.saveFailed : text.checkFields}</Notice>
@@ -57,7 +64,7 @@ export function SubmitProjectForm({ language, departments }: Props) {
         placeholder={text.choose}
       />
       <div className={styles.full}>
-        <SubmitButton label={text.send} pendingLabel={text.sending} pending={pending} />
+        <SubmitButton label={submitLabel} pendingLabel={text.sending} pending={pending} />
       </div>
     </form>
   );

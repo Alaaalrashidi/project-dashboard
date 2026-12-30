@@ -1,11 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { isLanguage, LANGUAGE_COOKIE } from "./i18n";
-import { readProjectForm, type ProjectFormState } from "./project-form";
-import { saveProject } from "./project-store";
-import { requireUser } from "./session";
 
 export async function setLanguage(formData: FormData) {
   const language = formData.get("language");
@@ -15,22 +11,4 @@ export async function setLanguage(formData: FormData) {
     sameSite: "lax",
     path: "/",
   });
-}
-
-export async function submitProject(
-  previous: ProjectFormState,
-  formData: FormData,
-): Promise<ProjectFormState> {
-  await requireUser();
-  const attempt = previous.attempt + 1;
-  const { values, errors, project } = readProjectForm(formData);
-  if (!project) return { attempt, values, errors, saveFailed: false };
-
-  const saved = await saveProject(project);
-  if ("failed" in saved) {
-    return saved.failed === "department"
-      ? { attempt, values, errors: { owner: "choice" }, saveFailed: false }
-      : { attempt, values, errors, saveFailed: true };
-  }
-  redirect(`/?submitted=${saved.id}`);
 }
