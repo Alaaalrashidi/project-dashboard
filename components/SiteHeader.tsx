@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getDictionary, type Language } from "@/lib/i18n";
+import { AccountMenu } from "./AccountMenu";
 import { LanguageSwitch } from "./LanguageSwitch";
-import { ProfileLink } from "./ProfileLink";
 import styles from "./SiteHeader.module.css";
 
 export function SiteHeader({ language }: { language: Language }) {
@@ -14,7 +14,7 @@ export function SiteHeader({ language }: { language: Language }) {
           {text.siteName}
         </Link>
         <div className={styles.links}>
-          <ProfileLink label={text.account.profile} />
+          <AccountMenu profileLabel={text.account.profile} signOutLabel={text.account.signOut} />
           <LanguageSwitch language={language} />
         </div>
       </div>

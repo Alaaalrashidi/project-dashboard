@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AccountButtons } from "@/components/AccountButtons";
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { FormPage } from "@/components/FormPage";
 import { Notice } from "@/components/Notice";
 import { ProfileDetails } from "@/components/ProfileDetails";
@@ -23,7 +23,7 @@ export default async function ProfilePage() {
       ) : (
         <Notice kind="error">{text.account.profileFailed}</Notice>
       )}
-      <AccountButtons language={language} />
+      <DeleteAccount language={language} />
     </FormPage>
   );
 }

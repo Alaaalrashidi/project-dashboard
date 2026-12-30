@@ -9,3 +9,10 @@
 .button:hover {
   background: rgb(255 255 255 / 0.12);
 }
+
+@media (max-width: 26rem) {
+  .button {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+}

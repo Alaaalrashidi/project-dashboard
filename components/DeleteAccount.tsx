@@ -1,28 +1,23 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { deleteAccount, signOut } from "@/lib/account-actions";
+import { deleteAccount } from "@/lib/account-actions";
 import { getDictionary, type Language } from "@/lib/i18n";
 import { FormField } from "./FormField";
 import { Notice } from "./Notice";
 import buttons from "./Button.module.css";
-import styles from "./AccountButtons.module.css";
+import styles from "./DeleteAccount.module.css";
 
-/** Log out, and delete the account after asking for the password. */
-export function AccountButtons({ language }: { language: Language }) {
+/** Deletes the account, after asking for the password. */
+export function DeleteAccount({ language }: { language: Language }) {
   const [state, action, pending] = useActionState(deleteAccount, { attempt: 0 });
   const [confirming, setConfirming] = useState(false);
   const text = getDictionary(language).account;
 
   return (
     <div className={styles.area}>
-      <div className={styles.row}>
-        <form action={signOut}>
-          <button type="submit" className={buttons.button}>
-            {text.signOut}
-          </button>
-        </form>
-        {!confirming && (
+      {!confirming && (
+        <div className={styles.row}>
           <button
             type="button"
             onClick={() => setConfirming(true)}
@@ -30,8 +25,8 @@ export function AccountButtons({ language }: { language: Language }) {
           >
             {text.deleteAccount}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {confirming && (
         <form key={state.attempt} action={action} noValidate className={styles.confirm}>
