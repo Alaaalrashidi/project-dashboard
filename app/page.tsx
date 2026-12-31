@@ -1,7 +1,8 @@
-import { HomeHeading } from "@/components/HomeHeading";
 import { NeedsAttention } from "@/components/NeedsAttention";
 import { Notice } from "@/components/Notice";
+import { ProjectTotals } from "@/components/ProjectTotals";
 import { StatusSummary } from "@/components/StatusSummary";
+import { Welcome } from "@/components/Welcome";
 import { getDictionary } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 import { getProjects } from "@/lib/project-store";
@@ -15,20 +16,17 @@ export default async function HomePage() {
     getProjects(),
   ]);
   const text = getDictionary(language);
-  const isLeader = profile?.role === "team_leader";
   if (!profile) return <Notice kind="error">{text.account.profileFailed}</Notice>;
+  const Totals = profile.role === "team_leader" ? StatusSummary : ProjectTotals;
 
   return (
     <>
-      <HomeHeading
-        language={language}
-        name={profile.name}
-        role={profile.role}
-        projects={isLeader ? null : projects}
-      />
-      {isLeader && projects && <StatusSummary language={language} projects={projects} />}
+      <Welcome language={language} name={profile.name} role={profile.role} current="home" />
       {projects ? (
-        <NeedsAttention language={language} role={profile.role} projects={projects} />
+        <>
+          <Totals language={language} projects={projects} />
+          <NeedsAttention language={language} role={profile.role} projects={projects} />
+        </>
       ) : (
         <Notice kind="error">{text.loadFailed}</Notice>
       )}

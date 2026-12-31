@@ -1,3 +1,7 @@
+.browser {
+  margin-top: 1rem;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

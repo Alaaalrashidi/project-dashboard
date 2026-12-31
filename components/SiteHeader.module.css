@@ -11,6 +11,7 @@
 }
 
 .name {
+  margin-inline-end: auto;
   color: inherit;
   font-size: 1.0625rem;
   font-weight: 600;
@@ -18,27 +19,11 @@
   white-space: nowrap;
 }
 
-.nav,
 .account {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
-}
-
-/* Pushes everything after the menu to the far side. */
-.nav {
-  margin-inline: 0.5rem auto;
-}
-
-.name:nth-last-child(2) {
-  margin-inline-end: auto;
-}
-
-.link[aria-current] {
-  border-bottom: 3px solid var(--current);
-  border-radius: 6px 6px 0 0;
-  padding-top: 3px;
 }
 
 .link {
@@ -68,8 +53,8 @@
   background: rgb(255 255 255 / 0.12);
 }
 
-/* Narrow screens: the name and language on top, the menus below. */
-@media (max-width: 56rem) {
+/* Narrow screens: the site name and language on top, the person below. */
+@media (max-width: 48rem) {
   .inner {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -82,24 +67,8 @@
     justify-self: end;
   }
 
-  .nav {
-    margin-inline: -0.75rem 0;
-  }
-
-  .account {
-    justify-self: end;
-  }
-}
-
-/* Phones: each menu gets its own line. */
-@media (max-width: 30rem) {
-  .nav,
   .account {
     grid-column: 1 / -1;
-    justify-self: stretch;
-  }
-
-  .account {
     justify-content: space-between;
     margin-inline: -0.75rem;
   }

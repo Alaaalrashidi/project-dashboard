@@ -46,10 +46,7 @@ export function ProjectBrowser({ language, role, projects, startStatus }: Props)
   if (projects.length === 0) return <p className={styles.empty}>{text.dashboards[role].empty}</p>;
 
   return (
-    <section aria-labelledby="projects-list">
-      <h2 id="projects-list" className="visuallyHidden">
-        {text.dashboards[role].heading}
-      </h2>
+    <div className={styles.browser}>
       <div className={styles.controls}>
         <SearchField
           label={text.searchLabel}
@@ -77,6 +74,6 @@ export function ProjectBrowser({ language, role, projects, startStatus }: Props)
       ) : (
         <ProjectList language={language} role={role} projects={visible} />
       )}
-    </section>
+    </div>
   );
 }

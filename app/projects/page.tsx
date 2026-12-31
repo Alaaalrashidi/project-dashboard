@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/ButtonLink";
 import { Notice } from "@/components/Notice";
-import { PageTitle } from "@/components/PageTitle";
 import { ProjectBrowser } from "@/components/ProjectBrowser";
+import { Section } from "@/components/Section";
+import { Welcome } from "@/components/Welcome";
 import { getDictionary } from "@/lib/i18n";
 import { getLanguage } from "@/lib/language";
 import { getProjects } from "@/lib/project-store";
@@ -29,18 +29,16 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
 
   return (
     <>
-      <PageTitle title={heading} intro={intro}>
-        {profile.role === "engineer" && (
-          <ButtonLink href="/submit">{text.submit.link}</ButtonLink>
-        )}
-      </PageTitle>
-      <ProjectBrowser
-        key={startStatus}
-        language={language}
-        role={profile.role}
-        projects={projects}
-        startStatus={startStatus}
-      />
+      <Welcome language={language} name={profile.name} role={profile.role} current="projects" />
+      <Section title={heading} intro={intro}>
+        <ProjectBrowser
+          key={startStatus}
+          language={language}
+          role={profile.role}
+          projects={projects}
+          startStatus={startStatus}
+        />
+      </Section>
     </>
   );
 }
