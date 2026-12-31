@@ -39,15 +39,31 @@ export type Dictionary = {
   /** Name of the other language, written in that language. */
   switchTo: string;
   intro: string;
+  nav: { label: string; home: string; projects: string };
+  home: {
+    /** Written before the person's name. */
+    greeting: string;
+    attention: Record<Role, string>;
+    nothing: Record<Role, string>;
+    seeAll: string;
+    back: string;
+  };
+  /** The Team Leader's totals by status. */
+  summary: { title: string; ofProjects: string; see: string };
+  projectPage: string;
+  backToProject: string;
+  phaseHistory: string;
   roles: Record<Role, string>;
   dashboards: Record<Role, { heading: string; intro: string; empty: string }>;
   statuses: Record<ProjectStatus, string>;
   projectNotices: Record<ProjectNotice, string>;
-  actions: { edit: string; cancel: string; review: string; changeDecision: string };
+  actions: { edit: string; cancel: string };
   editPage: { heading: string; intro: string; save: string };
   cancelPage: { heading: string; intro: string; confirm: string; keep: string; failed: string };
   review: {
     heading: string;
+    /** Used once there is a decision. */
+    changeHeading: string;
     intro: string;
     comment: string;
     commentHint: string;
@@ -62,8 +78,8 @@ export type Dictionary = {
   activeCost: string;
   searchLabel: string;
   searchPlaceholder: string;
-  filterLabel: string;
-  allPhases: string;
+  statusFilter: string;
+  all: string;
   noResults: string;
   clearFilters: string;
   sampleData: string;
@@ -146,6 +162,21 @@ const dictionaries: Record<Language, Dictionary> = {
     siteName: "Project Dashboard",
     switchTo: "العربية",
     intro: "Project details submitted by Senior Engineers to the Team Leader.",
+    nav: { label: "Main menu", home: "Home", projects: "Projects" },
+    home: {
+      greeting: "Hi,",
+      attention: { engineer: "Returned to you", team_leader: "Waiting for your review" },
+      nothing: {
+        engineer: "No projects have been returned to you.",
+        team_leader: "No projects are waiting for your review.",
+      },
+      seeAll: "See all projects",
+      back: "Back to Home",
+    },
+    summary: { title: "Projects by status", ofProjects: "of projects", see: "See projects" },
+    projectPage: "Project details",
+    backToProject: "Back to the project",
+    phaseHistory: "Phase history",
     roles: { engineer: "Senior Engineer", team_leader: "Team Leader" },
     dashboards: {
       engineer: {
@@ -166,17 +197,15 @@ const dictionaries: Record<Language, Dictionary> = {
       cancelled: "Cancelled",
     },
     projectNotices: {
-      submitted: "Project submitted to the Team Leader:",
-      updated: "Changes saved and sent to the Team Leader for review:",
-      cancelled: "Project cancelled:",
-      approved: "Project approved:",
-      returned: "Project returned to the engineer:",
+      submitted: "Project submitted to the Team Leader.",
+      updated: "Changes saved and sent to the Team Leader for review.",
+      cancelled: "Project cancelled.",
+      approved: "Project approved.",
+      returned: "Project returned to the engineer.",
     },
     actions: {
       edit: "Edit",
       cancel: "Cancel project",
-      review: "Review",
-      changeDecision: "Change decision",
     },
     editPage: {
       heading: "Edit project",
@@ -193,6 +222,7 @@ const dictionaries: Record<Language, Dictionary> = {
     },
     review: {
       heading: "Review project",
+      changeHeading: "Change your decision",
       intro: "Check the details, then approve the project or return it to the engineer.",
       comment: "Comment for the engineer",
       commentHint: "Needed when you return a project. Up to 500 characters.",
@@ -213,9 +243,9 @@ const dictionaries: Record<Language, Dictionary> = {
     activeCost: "Combined cost, without cancelled",
     searchLabel: "Search projects",
     searchPlaceholder: "Title, owner or engineer",
-    filterLabel: "Filter by phase",
-    allPhases: "All",
-    noResults: "No projects match your search and phase.",
+    statusFilter: "Filter by status",
+    all: "All",
+    noResults: "No projects match your search and filters.",
     clearFilters: "Show all projects",
     sampleData: "All projects, people and costs shown here are made up.",
     loadFailed: "The projects could not be loaded. Refresh the page to try again.",
@@ -361,6 +391,21 @@ const dictionaries: Record<Language, Dictionary> = {
   ar: {
     siteName: "لوحة المشاريع",
     switchTo: "English",
+    nav: { label: "القائمة الرئيسية", home: "الرئيسية", projects: "المشاريع" },
+    home: {
+      greeting: "مرحباً،",
+      attention: { engineer: "مشاريع مُعادة إليك", team_leader: "بانتظار مراجعتك" },
+      nothing: {
+        engineer: "لا توجد مشاريع مُعادة إليك.",
+        team_leader: "لا توجد مشاريع بانتظار مراجعتك.",
+      },
+      seeAll: "عرض كل المشاريع",
+      back: "العودة إلى الرئيسية",
+    },
+    summary: { title: "المشاريع حسب الحالة", ofProjects: "من المشاريع", see: "عرض المشاريع" },
+    projectPage: "تفاصيل المشروع",
+    backToProject: "العودة إلى المشروع",
+    phaseHistory: "سجل المراحل",
     roles: { engineer: "كبير مهندسين", team_leader: "رئيس الفريق" },
     dashboards: {
       engineer: {
@@ -381,17 +426,15 @@ const dictionaries: Record<Language, Dictionary> = {
       cancelled: "ملغى",
     },
     projectNotices: {
-      submitted: "تم تقديم المشروع إلى رئيس الفريق:",
-      updated: "تم حفظ التعديلات وإرسالها إلى رئيس الفريق للمراجعة:",
-      cancelled: "تم إلغاء المشروع:",
-      approved: "تم اعتماد المشروع:",
-      returned: "تمت إعادة المشروع إلى المهندس:",
+      submitted: "تم تقديم المشروع إلى رئيس الفريق.",
+      updated: "تم حفظ التعديلات وإرسالها إلى رئيس الفريق للمراجعة.",
+      cancelled: "تم إلغاء المشروع.",
+      approved: "تم اعتماد المشروع.",
+      returned: "تمت إعادة المشروع إلى المهندس.",
     },
     actions: {
       edit: "تعديل",
       cancel: "إلغاء المشروع",
-      review: "مراجعة",
-      changeDecision: "تغيير القرار",
     },
     editPage: {
       heading: "تعديل المشروع",
@@ -407,6 +450,7 @@ const dictionaries: Record<Language, Dictionary> = {
     },
     review: {
       heading: "مراجعة المشروع",
+      changeHeading: "تغيير قرارك",
       intro: "راجع التفاصيل، ثم اعتمد المشروع أو أعده إلى المهندس.",
       comment: "تعليق للمهندس",
       commentHint: "مطلوب عند إعادة المشروع. بحد أقصى 500 حرف.",
@@ -427,9 +471,9 @@ const dictionaries: Record<Language, Dictionary> = {
     activeCost: "إجمالي التكاليف دون الملغاة",
     searchLabel: "البحث في المشاريع",
     searchPlaceholder: "العنوان أو المالك أو المهندس",
-    filterLabel: "التصفية حسب المرحلة",
-    allPhases: "الكل",
-    noResults: "لا توجد مشاريع تطابق البحث والمرحلة المحددة.",
+    statusFilter: "التصفية حسب الحالة",
+    all: "الكل",
+    noResults: "لا توجد مشاريع تطابق البحث والتصفية المحددة.",
     clearFilters: "عرض جميع المشاريع",
     sampleData: "جميع المشاريع والأشخاص والتكاليف المعروضة هنا غير حقيقية.",
     loadFailed: "تعذر تحميل المشاريع. حدّث الصفحة للمحاولة مرة أخرى.",

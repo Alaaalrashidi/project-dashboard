@@ -3,7 +3,14 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { Localized } from "./i18n";
 import { toPhotoUrl } from "./photo-store";
-import { engineers, type Department, type NewProject, type Phase, type Project } from "./projects";
+import {
+  engineers,
+  type Department,
+  type NewProject,
+  type Phase,
+  type PhaseStart,
+  type Project,
+} from "./projects";
 import { getDatabase } from "./supabase";
 
 type ProjectRow = {
@@ -83,11 +90,34 @@ export async function getProjects(): Promise<Project[] | null> {
   }
 }
 
-/** One project that can still be changed. Anything else goes back to the dashboard. */
+/** One project this person may see. Anything else goes back to the Home page. */
+export async function requireProject(id: string): Promise<Project> {
+  return (await getProjects())?.find((one) => one.id === id) ?? redirect("/");
+}
+
+/** One project that can still be changed. */
 export async function requireOpenProject(id: string): Promise<Project> {
-  const project = (await getProjects())?.find((one) => one.id === id);
-  if (!project || project.status === "cancelled") redirect("/");
+  const project = await requireProject(id);
+  if (project.status === "cancelled") redirect(`/projects/${id}`);
   return project;
+}
+
+/** The phases a project went through, oldest first. Null when they cannot be read. */
+export async function getPhaseHistory(projectId: string): Promise<PhaseStart[] | null> {
+  try {
+    const { data } = await (await getDatabase())
+      .from("project_phases")
+      .select("phase, started_on")
+      .eq("project_id", projectId)
+      .order("started_on")
+      .order("id")
+      .overrideTypes<{ phase: Phase; started_on: string }[], { merge: false }>()
+      .throwOnError();
+    return data.map((row) => ({ phase: row.phase, startedOn: row.started_on }));
+  } catch (error) {
+    console.error("Could not load the phase history", error);
+    return null;
+  }
 }
 
 /** The project owners to choose from. Null when the database cannot be read. */

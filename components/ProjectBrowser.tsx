@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { getDictionary, languages, type Language } from "@/lib/i18n";
 import type { Project, Role } from "@/lib/projects";
-import { PhaseFilter, type PhaseChoice } from "./PhaseFilter";
-import { ProjectActions } from "./ProjectActions";
-import { ProjectCard } from "./ProjectCard";
-import { ProjectTable } from "./ProjectTable";
+import { PhaseSelect, type PhaseChoice } from "./PhaseSelect";
+import { ProjectList } from "./ProjectList";
 import { SearchField } from "./SearchField";
+import { StatusFilter, type StatusChoice } from "./StatusFilter";
 import styles from "./ProjectBrowser.module.css";
 
 /** Searches both languages, so a term still matches after switching. */
@@ -18,33 +17,50 @@ function matchesSearch(project: Project, search: string) {
   );
 }
 
-type Props = { language: Language; role: Role; projects: Project[] };
+type Props = {
+  language: Language;
+  role: Role;
+  projects: Project[];
+  /** The status chosen when the page opens. */
+  startStatus: StatusChoice;
+};
 
-export function ProjectBrowser({ language, role, projects }: Props) {
+export function ProjectBrowser({ language, role, projects, startStatus }: Props) {
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState(startStatus);
   const [phase, setPhase] = useState<PhaseChoice>("all");
   const text = getDictionary(language);
 
-  const found = projects.filter((project) => matchesSearch(project, search));
-  const visible = found.filter((project) => phase === "all" || project.phase === phase);
+  // The status buttons count what the search and the phase leave over.
+  const found = projects.filter(
+    (project) => matchesSearch(project, search) && (phase === "all" || project.phase === phase),
+  );
+  const visible = found.filter((project) => status === "all" || project.status === status);
 
   function clearFilters() {
     setSearch("");
+    setStatus("all");
     setPhase("all");
   }
 
   if (projects.length === 0) return <p className={styles.empty}>{text.dashboards[role].empty}</p>;
 
   return (
-    <section aria-label={text.dashboards[role].heading}>
+    <section aria-labelledby="projects-list">
+      <h2 id="projects-list" className="visuallyHidden">
+        {text.dashboards[role].heading}
+      </h2>
       <div className={styles.controls}>
-        <PhaseFilter language={language} projects={found} value={phase} onChange={setPhase} />
         <SearchField
           label={text.searchLabel}
           placeholder={text.searchPlaceholder}
           value={search}
           onChange={setSearch}
         />
+        <PhaseSelect language={language} value={phase} onChange={setPhase} />
+      </div>
+      <div className={styles.controls}>
+        <StatusFilter language={language} projects={found} value={status} onChange={setStatus} />
       </div>
 
       <p role="status" className="visuallyHidden">
@@ -59,25 +75,7 @@ export function ProjectBrowser({ language, role, projects }: Props) {
           </button>
         </div>
       ) : (
-        <>
-          {/* Wide screens get the table, narrower ones get cards. CSS shows only one. */}
-          <div className={styles.wide}>
-            <ProjectTable language={language} role={role} projects={visible} />
-          </div>
-          <ul className={styles.narrow}>
-            {visible.map((project) => (
-              <li key={project.id}>
-                <ProjectCard
-                  language={language}
-                  project={project}
-                  showSubmitter={role === "team_leader"}
-                >
-                  <ProjectActions language={language} role={role} project={project} />
-                </ProjectCard>
-              </li>
-            ))}
-          </ul>
-        </>
+        <ProjectList language={language} role={role} projects={visible} />
       )}
     </section>
   );

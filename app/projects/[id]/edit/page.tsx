@@ -21,7 +21,11 @@ export default async function EditProjectPage({ params }: PageProps<"/projects/[
   const text = getDictionary(language);
 
   return (
-    <FormPage title={text.editPage.heading} intro={text.editPage.intro} back={text.submit.back}>
+    <FormPage
+      title={text.editPage.heading}
+      intro={text.editPage.intro}
+      back={{ href: `/projects/${project.id}`, label: text.backToProject }}
+    >
       {departments ? (
         <ProjectForm
           language={language}

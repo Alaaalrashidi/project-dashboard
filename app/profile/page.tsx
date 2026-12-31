@@ -18,7 +18,7 @@ export default async function ProfilePage() {
   const text = getDictionary(language);
 
   return (
-    <FormPage title={text.account.profile} back={text.submit.back}>
+    <FormPage title={text.account.profile} back={{ href: "/", label: text.home.back }}>
       {profile ? (
         <>
           <ProfilePhoto

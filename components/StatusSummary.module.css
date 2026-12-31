@@ -1,0 +1,99 @@
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+  margin-block: 1rem;
+}
+
+.part {
+  flex: 0 1 0;
+  min-width: 0.25rem;
+  border-radius: 3px;
+}
+
+.pending {
+  background: var(--current);
+}
+
+.approved {
+  background: var(--done);
+}
+
+.returned {
+  background: var(--error);
+}
+
+.cancelled {
+  background: var(--control-line);
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+}
+
+@media (min-width: 56rem) {
+  .boxes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.box {
+  position: relative;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.box:hover {
+  border-color: var(--done);
+}
+
+.name {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.mark {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 3px;
+}
+
+.count {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.share {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.cost {
+  font-weight: 500;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--done);
+  font-weight: 500;
+  text-underline-offset: 0.25em;
+}
+
+/* Stretches the link over the whole box. */
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}

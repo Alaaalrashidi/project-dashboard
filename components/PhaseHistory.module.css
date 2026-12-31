@@ -1,0 +1,35 @@
+.list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.step::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--done);
+  content: "";
+}
+
+.step:last-child::before {
+  background: var(--current);
+}
+
+.phase {
+  min-width: 6rem;
+  font-weight: 500;
+}
+
+.date {
+  color: var(--muted);
+}

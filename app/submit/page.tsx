@@ -19,7 +19,7 @@ export default async function SubmitPage() {
   const text = getDictionary(language).submit;
 
   return (
-    <FormPage title={text.heading} intro={text.intro} back={text.back}>
+    <FormPage title={text.heading} intro={text.intro} back={{ href: "/projects", label: text.back }}>
       {departments ? (
         <ProjectForm
           language={language}

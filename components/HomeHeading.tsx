@@ -3,25 +3,29 @@ import { getDictionary, type Language } from "@/lib/i18n";
 import type { Project, Role } from "@/lib/projects";
 import { ButtonLink } from "./ButtonLink";
 import { Field } from "./Field";
-import styles from "./PageHeading.module.css";
+import styles from "./HomeHeading.module.css";
 
 type Props = {
   language: Language;
+  name: string;
   role: Role;
-  /** Leave out when the projects could not be loaded, to hide the totals. */
-  projects?: Project[];
+  /** Null hides the totals. */
+  projects: Project[] | null;
 };
 
-export function PageHeading({ language, role, projects }: Props) {
+/** Greets the person by name, with the totals of the projects they can see. */
+export function HomeHeading({ language, name, role, projects }: Props) {
   const text = getDictionary(language);
   const active = projects?.filter((project) => project.status !== "cancelled") ?? [];
   const totalCost = active.reduce((sum, project) => sum + project.cost, 0);
 
   return (
     <div className={styles.heading}>
-      <div>
-        <h1 className={styles.title}>{text.dashboards[role].heading}</h1>
-        <p className={styles.intro}>{text.dashboards[role].intro}</p>
+      <div className={styles.person}>
+        <h1 className={styles.title}>
+          {text.home.greeting} <bdi>{name}</bdi>
+        </h1>
+        <p className={styles.intro}>{text.roles[role]}</p>
         {role === "engineer" && (
           <div className={styles.action}>
             <ButtonLink href="/submit">{text.submit.link}</ButtonLink>

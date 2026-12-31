@@ -5,7 +5,15 @@ export const phases = ["planning", "design", "execution", "handover", "completed
 export type Phase = (typeof phases)[number];
 
 export type Role = "engineer" | "team_leader";
-export type ProjectStatus = "pending" | "approved" | "returned" | "cancelled";
+export const statuses = ["pending", "approved", "returned", "cancelled"] as const;
+export type ProjectStatus = (typeof statuses)[number];
+
+export function isProjectStatus(value: unknown): value is ProjectStatus {
+  return statuses.includes(value as ProjectStatus);
+}
+
+/** When a project entered a phase. */
+export type PhaseStart = { phase: Phase; startedOn: string };
 
 export type Project = {
   id: string;

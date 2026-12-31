@@ -25,7 +25,7 @@ async function send(
       ? { attempt, values, errors: { owner: "choice" }, saveFailed: false }
       : { attempt, values, errors, saveFailed: true };
   }
-  redirect(`/?done=${done}&project=${saved.id}`);
+  redirect(`/projects/${saved.id}?done=${done}`);
 }
 
 export async function submitProject(previous: ProjectFormState, formData: FormData) {
@@ -39,7 +39,7 @@ export async function updateProject(id: string, previous: ProjectFormState, form
 export async function cancelProject(id: string): Promise<{ failed: boolean }> {
   await requireUser();
   if (!(await store.cancelProject(id))) return { failed: true };
-  redirect(`/?done=cancelled&project=${id}`);
+  redirect(`/projects/${id}?done=cancelled`);
 }
 
 export type ReviewState = {
@@ -64,5 +64,5 @@ export async function reviewProject(
 
   const result = await store.reviewProject(id, decision, comment, updatedAt);
   if (result !== "saved") return { attempt, comment, failure: result };
-  redirect(`/?done=${decision}&project=${id}`);
+  redirect(`/projects/${id}?done=${decision}`);
 }

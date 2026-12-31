@@ -4,10 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/lib/account-actions";
 import { Avatar } from "./Avatar";
+import { isSignedOutPage } from "./signedOutPages";
 import styles from "./SiteHeader.module.css";
-
-/** Every page except these two needs a sign-in, so they are the only ones without the menu. */
-const signedOutPages = ["/sign-in", "/sign-up"];
 
 type Props = {
   /** Null when their details cannot be read. */
@@ -17,9 +15,9 @@ type Props = {
 };
 
 export function AccountMenu({ person, profileLabel, signOutLabel }: Props) {
-  if (signedOutPages.includes(usePathname())) return null;
+  if (isSignedOutPage(usePathname())) return null;
   return (
-    <>
+    <div className={styles.account}>
       <Link href="/profile" title={profileLabel} className={styles.link}>
         {person ? (
           <>
@@ -36,6 +34,6 @@ export function AccountMenu({ person, profileLabel, signOutLabel }: Props) {
           {signOutLabel}
         </button>
       </form>
-    </>
+    </div>
   );
 }

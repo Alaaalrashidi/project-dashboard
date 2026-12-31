@@ -19,7 +19,7 @@ export function CancelProjectForm({ language, id }: { language: Language; id: st
         <button type="submit" disabled={pending} className={`${buttons.button} ${buttons.danger}`}>
           {text.confirm}
         </button>
-        <Link href="/" className={`${buttons.button} ${buttons.plain}`}>
+        <Link href={`/projects/${id}`} className={`${buttons.button} ${buttons.plain}`}>
           {text.keep}
         </Link>
       </div>
