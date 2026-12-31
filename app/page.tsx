@@ -1,6 +1,6 @@
 import { NeedsAttention } from "@/components/NeedsAttention";
 import { Notice } from "@/components/Notice";
-import { ProjectTotals } from "@/components/ProjectTotals";
+import { StatusRing } from "@/components/StatusRing";
 import { StatusSummary } from "@/components/StatusSummary";
 import { Welcome } from "@/components/Welcome";
 import { getDictionary } from "@/lib/i18n";
@@ -17,14 +17,14 @@ export default async function HomePage() {
   ]);
   const text = getDictionary(language);
   if (!profile) return <Notice kind="error">{text.account.profileFailed}</Notice>;
-  const Totals = profile.role === "team_leader" ? StatusSummary : ProjectTotals;
+  const Summary = profile.role === "team_leader" ? StatusSummary : StatusRing;
 
   return (
     <>
       <Welcome language={language} name={profile.name} role={profile.role} current="home" />
       {projects ? (
         <>
-          <Totals language={language} projects={projects} />
+          <Summary language={language} projects={projects} />
           <NeedsAttention language={language} role={profile.role} projects={projects} />
         </>
       ) : (

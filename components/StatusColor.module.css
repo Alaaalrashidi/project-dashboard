@@ -1,0 +1,16 @@
+/* One colour for each status, shared by the charts. Use it as var(--status). */
+.pending {
+  --status: var(--current);
+}
+
+.approved {
+  --status: var(--done);
+}
+
+.returned {
+  --status: var(--error);
+}
+
+.cancelled {
+  --status: var(--control-line);
+}

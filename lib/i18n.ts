@@ -48,8 +48,8 @@ export type Dictionary = {
     seeAll: string;
     back: string;
   };
-  /** The Team Leader's totals by status. */
-  summary: { title: string; ofProjects: string; see: string };
+  /** Projects by status, for the Team Leader and for an engineer. */
+  summary: { title: string; ownTitle: string; ofProjects: string; see: string };
   projectPage: string;
   backToProject: string;
   phaseHistory: string;
@@ -73,8 +73,6 @@ export type Dictionary = {
     failures: Record<"changed" | "unavailable", string>;
   };
   projectCount: string;
-  totalCost: string;
-  /** Used when the list also holds cancelled projects. */
   activeCost: string;
   searchLabel: string;
   searchPlaceholder: string;
@@ -173,7 +171,12 @@ const dictionaries: Record<Language, Dictionary> = {
       seeAll: "See all projects",
       back: "Back to Home",
     },
-    summary: { title: "Projects by status", ofProjects: "of projects", see: "See projects" },
+    summary: {
+      title: "Projects by status",
+      ownTitle: "My projects by status",
+      ofProjects: "of projects",
+      see: "See projects",
+    },
     projectPage: "Project details",
     backToProject: "Back to the project",
     phaseHistory: "Phase history",
@@ -239,7 +242,6 @@ const dictionaries: Record<Language, Dictionary> = {
       },
     },
     projectCount: "Projects",
-    totalCost: "Combined cost",
     activeCost: "Combined cost, without cancelled",
     searchLabel: "Search projects",
     searchPlaceholder: "Title, owner or engineer",
@@ -402,7 +404,12 @@ const dictionaries: Record<Language, Dictionary> = {
       seeAll: "عرض كل المشاريع",
       back: "العودة إلى الرئيسية",
     },
-    summary: { title: "المشاريع حسب الحالة", ofProjects: "من المشاريع", see: "عرض المشاريع" },
+    summary: {
+      title: "المشاريع حسب الحالة",
+      ownTitle: "مشاريعي حسب الحالة",
+      ofProjects: "من المشاريع",
+      see: "عرض المشاريع",
+    },
     projectPage: "تفاصيل المشروع",
     backToProject: "العودة إلى المشروع",
     phaseHistory: "سجل المراحل",
@@ -467,7 +474,6 @@ const dictionaries: Record<Language, Dictionary> = {
     },
     intro: "تفاصيل المشاريع المقدمة من كبار المهندسين إلى رئيس الفريق.",
     projectCount: "عدد المشاريع",
-    totalCost: "إجمالي التكاليف",
     activeCost: "إجمالي التكاليف دون الملغاة",
     searchLabel: "البحث في المشاريع",
     searchPlaceholder: "العنوان أو المالك أو المهندس",
